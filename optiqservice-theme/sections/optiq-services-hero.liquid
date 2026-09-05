@@ -44,16 +44,22 @@
 
 {%- if section.settings.splash -%}
   {%- comment -%}
-    Splash mode owns the whole screen: no header, no announcement bar, no
-    footer, no page scroll. Emitted from Liquid rather than from a
-    `body:has()` rule in the stylesheet so it does not depend on :has()
-    support - a browser that missed the selector would otherwise show the
-    header underneath a section that is already pinned to the top.
-    The bottom dock is deliberately left visible: with the header gone it is
-    the only way to reach search, account and cart from this screen.
+    Splash mode owns the whole screen: no announcement bar, no footer, no
+    page scroll. The real site header stays - it's the one persistent way
+    to navigate and reach account/cart from every other page, and hiding it
+    just here meant the very first screen a visitor sees was the one place
+    on the whole site without it. It renders on top of the fixed, full-bleed
+    photo (--o-z-header: 60 beats .opsh--splash's z-index: 1), the same
+    "solid bar over a photo" pattern as any other page with a hero image
+    below the header - it just doesn't push this section down, since
+    .opsh--splash (inset: 0) fills the viewport regardless of #main-content's
+    own padding-top.
+    Emitted from Liquid rather than a `body:has()` rule in the stylesheet so
+    it does not depend on :has() support - a browser that missed the
+    selector would otherwise show the footer scrolled in behind a section
+    that is already pinned to the top.
   {%- endcomment -%}
   <style>
-    #shopify-section-header,
     #shopify-section-announcement-bar,
     #shopify-section-footer { display: none !important; }
     body { overflow: hidden; padding-bottom: 0 !important; }

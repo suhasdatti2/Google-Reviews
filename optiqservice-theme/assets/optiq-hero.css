@@ -138,6 +138,13 @@
      bottom offset is duplicated here since that space belongs to the dock
      too, not just its height. */
   padding-bottom: calc(clamp(24px, 4vh, 48px) + var(--optiq-dock-h, 76px) + max(18px, env(safe-area-inset-bottom, 0px)) + 14px);
+  /* The real site header now renders on top of this section too (see the
+     splash-mode comment in sections/optiq-services-hero.liquid) at
+     --o-header-h, set from its real rendered height by optiq-motion.js.
+     Without this, .opsh__list's first row sits right where the header bar
+     now covers it, since this overlay otherwise starts at the very top of
+     a section that fills the whole viewport regardless of the header. */
+  padding-top: calc(clamp(24px, 4vh, 48px) + var(--o-header-h, 68px));
 }
 
 .opsh__list {
@@ -204,6 +211,11 @@
   .opsh__overlay {
     padding: clamp(20px, 5vh, 32px) clamp(18px, 6vw, 28px);
     padding-bottom: calc(clamp(20px, 5vh, 32px) + var(--optiq-dock-h, 68px) + max(18px, env(safe-area-inset-bottom, 0px)) + 14px);
+    /* The shorthand `padding` above resets padding-top along with the
+       other three sides, which would silently drop the header-clearing
+       space added below the desktop rule - reapplied here the same way
+       padding-bottom already is. */
+    padding-top: calc(clamp(20px, 5vh, 32px) + var(--o-header-h, 68px));
   }
   .opsh__logo { font-size: clamp(3.4rem, 20vw, 6rem); }
   .opsh__bgnav { padding: 0 12px; }
