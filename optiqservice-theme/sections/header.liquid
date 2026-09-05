@@ -73,10 +73,12 @@
     </a>
 
     {%- comment -%}
-      Right: account, cart - text links matching the nav, not icons. No
-      search: this bar only ever shows these five destinations.
+      Right: contact, account, cart - text links matching the nav, not
+      icons. No search: this bar only ever shows these destinations.
     {%- endcomment -%}
     <nav class="stu-nav stu-nav--right" aria-label="Account">
+      <a href="{{ routes.root_url }}pages/contact">Contact</a>
+
       {%- comment -%}
         Only rendered when customer accounts are actually switched on - the
         underlying login flow 404s otherwise, and a dead control in a
