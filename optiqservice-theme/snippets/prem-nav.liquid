@@ -7,7 +7,7 @@
   Same content, same Balenciaga-style type, and the same permanently fixed
   behaviour as the site's own header (sections/header.liquid) - AI
   Receptionist / Cards and Wristbands / Premium Products on the left, OPTIQ
-  centred, Account and Cart on the right, no search. The two are separate
+  centred, Contact / Account / Cart on the right, no search. The two are separate
   markup because this page family hides the site's own header entirely
   (body:has(.prem-page) in this stylesheet) rather than repainting it, but
   they are meant to read as the exact same bar.
@@ -30,6 +30,7 @@
     </a>
 
     <nav class="prem-nav__links prem-nav__links--right" aria-label="Account">
+      <a href="{{ routes.root_url }}pages/contact">Contact</a>
       {%- if shop.customer_accounts_enabled -%}
         <a href="{% if customer %}/pages/my-receptionist{% else %}/pages/sign-in{% endif %}">
           {%- if customer -%}Account{%- else -%}Login{%- endif -%}
