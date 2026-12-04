@@ -30,6 +30,8 @@
   };
   const FIN = {};
   pairs(cfg.finishPrices, [['matte', 0], ['brushed', 0], ['bead', 10], ['mirror', 20]]).forEach(p => { FIN[p[0]] = p[1]; });
+  const INK = {};
+  pairs(cfg.inkPrices, [['silver', 0], ['gold', 0]]).forEach(p => { INK[p[0]] = p[1]; });
   const TIERS = pairs(cfg.tiers, D.TIERS).map(p => [+p[0], +p[1]]).sort((a, b) => a[0] - b[0]);
   let nf;
   try { nf = new Intl.NumberFormat(undefined, { style: 'currency', currency: cfg.currency }); } catch (e) { nf = { format: v => '$' + v.toFixed(2) }; }
@@ -86,7 +88,7 @@
   const api = S.core = { cfg, ui, faces, money, h, ico, btn, clamp, lateIdle };
 
   function fresh() {
-    const d = S.designFrom({ color: 'midnight', finish: 'brushed', tpl: 'minimal' }, Object.assign({}, DEFAULT_BRAND), {});
+    const d = S.designFrom({ color: 'midnight', finish: 'matte', ink: 'silver', tpl: 'minimal' }, Object.assign({}, DEFAULT_BRAND), {});
     d.tpl = 'minimal';
     refreshBound(d);
     return d;
@@ -103,6 +105,7 @@
       el.size = el.base;
       const w = R.measure(el).w, max = el.maxw || 860;
       if (w > max) { el.size = Math.max(10, el.base * max / w); }
+      else if (el.grow && el.fill && w < el.fill) { el.size = Math.min(el.base * el.grow, el.base * el.fill / w); }   // short names grow into a proper wordmark
       if (el.pin != null) { el.x = el.pin + R.measure(el).w / 2; }
     }));
   }
@@ -112,7 +115,7 @@
     refreshBound(design);
     ui.sel = null;
   }
-  const snapshot = () => JSON.stringify({ color: design.color, finish: design.finish, brand: design.brand, qty: design.qty, tpl: design.tpl, front: design.front, back: design.back });
+  const snapshot = () => JSON.stringify({ color: design.color, finish: design.finish, ink: design.ink, brand: design.brand, qty: design.qty, tpl: design.tpl, front: design.front, back: design.back });
   function commit() {
     const s = snapshot();
     if (hist.s[hist.i] === s) { return; }
@@ -244,7 +247,7 @@
     if (ui.tab === 'templates') {
       root.querySelectorAll('.ocs-tpl canvas').forEach(cv => {
         const t = S.templateById(cv.parentNode.dataset.id), built = t.build(design.brand, { logoId: ui.logo });
-        const d = { color: design.color, finish: design.finish, brand: design.brand, front: built.front, back: built.back };
+        const d = { color: design.color, finish: design.finish, ink: design.ink, brand: design.brand, front: built.front, back: built.back };
         refreshBound(d); drawThumb(cv, d, 'front');
       });
     }
@@ -252,7 +255,7 @@
       root.querySelectorAll('.ocs-fin canvas').forEach(cv => {
         const x = cv.getContext('2d');
         R.paintBase(x, cv.width, cv.height, design.color, cv.parentNode.dataset.id);
-        const d = { color: design.color, finish: cv.parentNode.dataset.id, brand: design.brand, front: [{ id: 'p', type: 'text', text: 'OPTIQ', font: 'modern', size: 96, ls: 0.4, x: 500, y: 315, r: 0, align: 'center' }], back: [] };
+        const d = { color: design.color, finish: cv.parentNode.dataset.id, ink: design.ink, brand: design.brand, front: [{ id: 'p', type: 'text', text: 'OPTIQ', font: 'modern', size: 96, ls: 0.4, x: 500, y: 315, r: 0, align: 'center' }], back: [] };
         drawThumb(cv, d, 'front');
       });
     }
@@ -264,7 +267,7 @@
     });
   }
   function exampleDesign(ex) {
-    const d = S.designFrom({ color: ex.color, finish: ex.finish, tpl: ex.tpl }, { name: ex.name, tagline: ex.tagline, url: cfg.reviewUrl }, {});
+    const d = S.designFrom({ color: ex.color, finish: ex.finish, ink: ex.ink, tpl: ex.tpl }, { name: ex.name, tagline: ex.tagline, url: cfg.reviewUrl }, {});
     d.tpl = ex.tpl; refreshBound(d); return d;
   }
 
@@ -272,8 +275,8 @@
   const tierPct = q => { let p = 0; TIERS.forEach(t => { if (q >= t[0]) { p = t[1]; } }); return p; };
   function quote(d) {
     d = d || design;
-    const up = FIN[d.finish] || 0, unit = cfg.basePrice + up, pct = tierPct(d.qty), each = Math.round(unit * (1 - pct / 100) * 100) / 100;
-    return { base: cfg.basePrice, finishUp: up, unit, pct, each, qty: d.qty, total: Math.round(each * d.qty * 100) / 100, save: Math.round((unit - each) * d.qty * 100) / 100, currency: cfg.currency };
+    const up = FIN[d.finish] || 0, iu = INK[d.ink || 'silver'] || 0, unit = cfg.basePrice + up + iu, pct = tierPct(d.qty), each = Math.round(unit * (1 - pct / 100) * 100) / 100;
+    return { base: cfg.basePrice, finishUp: up, inkUp: iu, unit, pct, each, qty: d.qty, total: Math.round(each * d.qty * 100) / 100, save: Math.round((unit - each) * d.qty * 100) / 100, currency: cfg.currency };
   }
   api.quote = quote;
   const design$ = () => design;
@@ -282,7 +285,7 @@
     d = d || design;
     const c = D.colorById(d.color).name, f = D.finishById(d.finish).name;
     const line = side => (d[side] || []).map(e => e.type === 'text' ? '"' + String(e.text).replace(/\n/g, ' ') + '"' : e.type === 'icon' ? D.iconById(e.icon).name : e.type === 'qr' ? 'QR code' : 'Logo').join(', ') || 'blank';
-    return { card: 'OPTIQ Signature - ' + c + ' - ' + f, front: line('front'), back: line('back') + (line('back') === 'blank' ? '' : ', ') + 'OPTIQ Signature mark' };
+    return { card: 'OPTIQ Signature - ' + c + ' - ' + f + ' - ' + D.inkById(d.ink).name + ' engraving', front: line('front'), back: line('back') + (line('back') === 'blank' ? '' : ', ') + 'OPTIQ Signature mark' };
   };
 
   /* ------------------------------------------------------------------- stage */
@@ -466,9 +469,9 @@
     sfx('select');
   }
   function surprise() {
-    const pool = S.LOOKS.filter(l => !(l.color === design.color && l.finish === design.finish));
+    const pool = S.LOOKS.filter(l => !(l.color === design.color && l.finish === design.finish && (l.ink || 'silver') === design.ink));
     const l = pool[Math.floor(Math.random() * pool.length)];
-    design.color = l.color; design.finish = l.finish;
+    design.color = l.color; design.finish = l.finish; design.ink = l.ink || 'silver';
     if (design.brand.tagline === DEFAULT_BRAND.tagline && Math.random() < 0.5) { design.brand.tagline = S.TAGLINES[Math.floor(Math.random() * S.TAGLINES.length)]; }
     applyTemplate(l.tpl);
     setSide('front', true); st.angT += 360; st.moved = performance.now();
@@ -671,7 +674,11 @@
       h('p', { class: 'ocs-note', text: 'Colour is dyed into the aluminium itself, so it cannot peel or chip.' }),
       h('div', { class: 'ocs-swatches', role: 'radiogroup', 'aria-label': 'Anodized colour' }, D.COLORS.map(c => h('button', { type: 'button', class: 'ocs-sw', role: 'radio', 'aria-checked': 'false', 'aria-label': c.name, title: c.name, 'data-id': c.id,
         style: '--s0:' + c.stops[0] + ';--s1:' + c.stops[1] + ';--s2:' + c.stops[2] + ';--glow:' + c.glow, onclick: () => { design.color = c.id; commit(); syncAll(true, true); sfx('select'); } },
-        h('i'), h('span', { text: c.name })))));
+        h('i'), h('span', { text: c.name })))),
+      h('h3', { class: 'ocs-h', text: 'Engraving metal' }),
+      h('div', { class: 'ocs-inks', role: 'radiogroup', 'aria-label': 'Engraving metal' }, D.INKS.map(k => h('button', { type: 'button', class: 'ocs-ink', role: 'radio', 'aria-checked': 'false', 'data-id': k.id, style: '--dot:' + k.dot,
+        onclick: () => { design.ink = k.id; commit(); syncAll(true); sfx('select'); } }, h('i'), h('b', { text: k.name }), h('small', { text: k.note }), h('em', { 'data-inkup': k.id })))),
+      h('p', { class: 'ocs-note', text: 'The laser strips the anodize to reveal the metal beneath. Gold engraving is gold-filled for the warm look on black and white cards.' }));
   }
 
   function buildFinishes() {
@@ -688,7 +695,7 @@
     propsEl = h('div', { class: 'ocs-props' });
     p.append(
       h('div', { class: 'ocs-addbar' }, btn('Text', 'text', addText), btn('Logo', 'upload', () => file.click()), btn('QR code', 'qr', addQR), file),
-      h('div', { class: 'ocs-icons', role: 'group', 'aria-label': 'Icon library' }, D.ICONS.map(ic => h('button', { type: 'button', class: 'ocs-icbtn', title: 'Add ' + ic.name, 'aria-label': 'Add ' + ic.name, onclick: () => addIcon(ic.id),
+      h('div', { class: 'ocs-icons', role: 'group', 'aria-label': 'Icon library' }, D.ICONS.filter(ic => !ic.hidden).map(ic => h('button', { type: 'button', class: 'ocs-icbtn', title: 'Add ' + ic.name, 'aria-label': 'Add ' + ic.name, onclick: () => addIcon(ic.id),
         html: '<svg viewBox="0 0 ' + ic.vb[0] + ' ' + ic.vb[1] + '" aria-hidden="true">' + ic.paths.map(pp => '<path d="' + pp.d + '"' + (pp.s ? ' fill="none" stroke="currentColor" stroke-width="' + pp.s + '" stroke-linecap="' + (pp.cap || 'round') + '" stroke-linejoin="round"' : ' fill="currentColor"') + '/>').join('') + '</svg>' }))),
       h('label', { class: 'ocs-toggle' }, h('input', { type: 'checkbox', checked: true, onchange: e => { ui.snap = e.target.checked; root.classList.toggle('no-snap', !ui.snap); } }), h('span', { text: 'Snap to grid and guides' }), h('small', { text: 'Hold Alt to move freely' })),
       h('h3', { class: 'ocs-h', html: 'Layers <small>top first</small>' }), layersEl,
@@ -802,13 +809,14 @@
       if (document.activeElement !== api.qtyIn) { api.qtyIn.value = q.qty; }
       const row = (a, b, cls) => [h('dt', { text: a, class: cls }), h('dd', { text: b, class: cls })];
       api.breakEl.textContent = '';
-      api.breakEl.append(...row('OPTIQ Signature card', money(q.base)), ...(q.finishUp ? row(D.finishById(design.finish).name + ' finish', '+' + money(q.finishUp)) : []),
+      api.breakEl.append(...row('OPTIQ Signature card', money(q.base)), ...(q.finishUp ? row(D.finishById(design.finish).name + ' finish', '+' + money(q.finishUp)) : []), ...(q.inkUp ? row(D.inkById(design.ink).name + ' engraving', '+' + money(q.inkUp)) : []),
         ...(q.pct ? row('Volume discount (' + q.pct + '%)', '−' + money(q.unit - q.each)) : []), ...row('Per card', money(q.each), 'is-sub'), ...row('Estimated total · ' + q.qty + (q.qty === 1 ? ' card' : ' cards'), money(q.total), 'is-total'));
       const s = api.summary();
       api.orderSum.textContent = '';
       api.orderSum.append(h('b', { text: s.card }), h('span', { text: 'Front: ' + s.front }), h('span', { text: 'Back: ' + s.back }));
     }
     root.querySelectorAll('[data-up]').forEach(e => { const u = FIN[e.dataset.up] || 0; e.textContent = u ? '+' + money(u) : 'Included'; });
+    root.querySelectorAll('[data-inkup]').forEach(e => { const u = INK[e.dataset.inkup] || 0; e.textContent = u ? '+' + money(u) : 'Included'; });
   }
   api.syncPrice = syncPrice;
 
@@ -834,7 +842,10 @@
     root.style.setProperty('--glow', c.glow);
     cardEl.style.setProperty('--edge0', c.stops[0]); cardEl.style.setProperty('--edge1', c.stops[1]); cardEl.style.setProperty('--edge2', c.stops[2]);
     cardEl.dataset.finish = design.finish;
-    cardEl.style.setProperty('--gl', design.finish === 'mirror' ? 1 : design.finish === 'brushed' ? 0.78 : design.finish === 'bead' ? 0.6 : 0.46);
+    const fin = D.finishById(design.finish);
+    cardEl.style.setProperty('--gl', fin.gl); cardEl.style.setProperty('--sw', fin.sw); cardEl.style.setProperty('--sh', fin.sh);
+    if (!design.ink) { design.ink = 'silver'; }
+    root.querySelectorAll('.ocs-ink').forEach(b => b.setAttribute('aria-checked', b.dataset.id === design.ink));
     syncBrand();
     root.querySelectorAll('.ocs-sw').forEach(b => b.setAttribute('aria-checked', b.dataset.id === design.color));
     root.querySelectorAll('.ocs-fin').forEach(b => b.setAttribute('aria-checked', b.dataset.id === design.finish));
@@ -927,7 +938,7 @@
     if (m) {
       try {
         const d = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))));
-        if (d && d.front && d.back && D.colorById(d.color)) { design = d; design.qty = clamp(+d.qty || 1, 1, 1000); refreshBound(design); setTimeout(() => { root.scrollIntoView({ behavior: 'auto', block: 'start' }); toast('Loaded a shared design'); }, 400); }
+        if (d && d.front && d.back && D.colorById(d.color)) { design = d; design.qty = clamp(+d.qty || 1, 1, 1000); design.ink = d.ink || 'silver'; refreshBound(design); setTimeout(() => { root.scrollIntoView({ behavior: 'auto', block: 'start' }); toast('Loaded a shared design'); }, 400); }
       } catch (e) { /* ignore a damaged link */ }
     }
     root.querySelectorAll('[data-side-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sideBtn === 'front'));

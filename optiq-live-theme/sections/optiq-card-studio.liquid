@@ -76,6 +76,7 @@
         "reviewUrl": {{ section.settings.default_review_url | json }},
         "finishPrices": {{ section.settings.finish_prices | json }},
         "tiers": {{ section.settings.tiers | json }},
+        "inkPrices": {{ section.settings.ink_prices | json }},
         "notice": {{ section.settings.notice | json }},
         "gallery": {{ section.settings.show_gallery | json }},
         "variantId": {% if v and v.available %}{{ v.id | json }}{% else %}null{% endif %},
@@ -135,6 +136,7 @@
     { "type": "text", "id": "variant_id", "label": "Variant ID (optional)", "info": "Numeric variant id to add to the cart. Leave empty to use the first available variant." },
     { "type": "number", "id": "base_price", "label": "Base price per card", "info": "Leave empty to use the variant's price." },
     { "type": "text", "id": "finish_prices", "label": "Finish add-ons per card", "default": "matte:0,brushed:0,bead:10,mirror:20", "info": "finish:amount, comma separated. Finishes: matte, brushed, bead, mirror." },
+    { "type": "text", "id": "ink_prices", "label": "Engraving metal add-ons per card", "default": "silver:0,gold:0", "info": "metal:amount, comma separated. Metals: silver, gold." },
     { "type": "text", "id": "tiers", "label": "Quantity discounts", "default": "1:0,5:5,10:10,25:15,50:20,100:25", "info": "quantity:percent off, comma separated. These are the quantity buttons." },
     { "type": "textarea", "id": "notice", "label": "Estimate note", "default": "Prices shown are an estimate. Your cart holds the base card; our team confirms finish and volume pricing before engraving begins." },
 

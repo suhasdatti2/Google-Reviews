@@ -12,7 +12,7 @@ inside CSS 3D gives the same look at a fraction of the weight.
 
 | File | Job |
 | --- | --- |
-| `optiq-cardstudio-data.js` | Everything customers can pick: 10 anodize colours, 4 finishes, 5 fonts, icon glyphs, quantity tiers. Adding a colour or font is a one-line change. |
+| `optiq-cardstudio-data.js` | Everything customers can pick: 11 anodize colours, 4 finishes, 2 engraving metals, 6 fonts, icon glyphs, quantity tiers. Adding a colour, metal or font is a one-line change. |
 | `optiq-qr.js` | Small QR encoder (byte mode, versions 1-10). Verified against ZXing. |
 | `optiq-cardstudio-render.js` | Canvas renderer. Paints the anodized metal, then the engraving as bare aluminium with bevel, lip and shadow. Also the production SVG and the logo-to-laser-mask conversion. |
 | `optiq-cardstudio-templates.js` | The five layouts, six gallery examples and the "Surprise me" looks. |
@@ -24,9 +24,28 @@ inside CSS 3D gives the same look at a fraction of the weight.
 Names are deliberate: the theme already owns `assets/optiq-studio.css`
 (header and footer), so nothing here may be called `optiq-studio*`.
 
+## The look
+
+The cards are calibrated against photos of the real OPTIQ Signature cards
+(matte black, matte white, brushed gold), not against a generic "metal" look.
+
+- **Matte is soft-touch.** `matte` has almost no specular (`gl .10`, `sw 0`), so
+  the default card (Matte Black with silver engraving) shows no glare streak. The
+  light falls off from the top-left corner the way the photographed cards do.
+  `brushed`, `bead` and `mirror` add progressively more highlight.
+- **Engraving metal** (`INKS`: silver, gold) is what the laser exposes. Ink on a pale
+  body uses the darker `deep` stops so it stays readable on Pearl White and
+  Champagne.
+- **Rim colours** (`rim: 1` on a colour: Rose Gold, Champagne, Bronze) get a thin
+  polished edge, like the brushed gold card.
+- **Wordmark.** The Minimal layout sets the business name in Michroma, wide-tracked
+  and auto-grown to fill the card (`grow` / `fill` on the bound text element). The
+  fixed OPTIQ mark on the back is the hidden `optiq` icon.
+
 ## Extending
 
-- New colour: add an entry to `COLORS` in the data file (`stops` = highlight, body, shadow).
+- New colour: add an entry to `COLORS` in the data file (`stops` = highlight, body, shadow; `rim: 1` for a polished edge).
+- New engraving metal: add to `INKS` (`stops` for dark bodies, `deep` for pale bodies, `lit`, `dot`) and to the `ink_prices` setting.
 - New font: add to `FONTS` and to the Google Fonts URL in the same file.
 - New icon: add to `ICONS` (SVG path data, stroke width `s` or filled).
 - New layout: add an object to `TEMPLATES`. `build(brand, opts)` returns `{front, back}` element lists in card units (1000 x 630.5 = 85.6 x 53.98 mm).
@@ -41,3 +60,7 @@ Names are deliberate: the theme already owns `assets/optiq-studio.css`
 - The Google, Yelp, Instagram, TikTok and Facebook glyphs are simplified stand-ins.
   Replace them with official artwork in `ICONS` before relying on them.
 - Fonts load from Google Fonts. Without them the canvas falls back to system fonts.
+- Michroma only approximates the OPTIQ wordmark letterforms. Swap in the exact
+  vector wordmark (as an `ICONS` entry) if the front should match the brand mark.
+- Any colour can be paired with either metal, so gold on a gold body is possible
+  and low-contrast. The editor does not block it.

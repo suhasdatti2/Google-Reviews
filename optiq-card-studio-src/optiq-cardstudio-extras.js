@@ -214,7 +214,7 @@
     return {
       schema: 'optiq-card-studio/1', created: new Date().toISOString(), product: 'OPTIQ Signature', material: 'Anodized aluminium',
       card_mm: D.MM, corner_radius_mm: 3.18, units: 'Element x, y (centre), w, size are card units: 1000 units = 85.6 mm, 630.5 units = 53.98 mm. r is degrees. ls is em.',
-      color: { id: d.color, name: D.colorById(d.color).name }, finish: { id: d.finish, name: D.finishById(d.finish).name }, quantity: d.qty, brand: d.brand,
+      color: { id: d.color, name: D.colorById(d.color).name }, finish: { id: d.finish, name: D.finishById(d.finish).name }, engraving_metal: { id: d.ink || 'silver', name: D.inkById(d.ink).name }, quantity: d.qty, brand: d.brand,
       front: d.front.map(strip), back: d.back.map(strip), back_fixed_mark: 'OPTIQ SIGNATURE, centred near the bottom edge (added automatically)', quote: C.quote(d)
     };
   }
@@ -272,7 +272,7 @@
 
   /* ------------------------------------------------------------ share link */
   function shareUrl(d) {
-    const copy = JSON.parse(JSON.stringify({ color: d.color, finish: d.finish, brand: d.brand, qty: d.qty, tpl: d.tpl, front: d.front, back: d.back }));
+    const copy = JSON.parse(JSON.stringify({ color: d.color, finish: d.finish, ink: d.ink, brand: d.brand, qty: d.qty, tpl: d.tpl, front: d.front, back: d.back }));
     let logos = 0;
     ['front', 'back'].forEach(s => { copy[s] = copy[s].filter(e => { if (e.type === 'logo') { logos++; return false; } return true; }); });
     const b = btoa(unescape(encodeURIComponent(JSON.stringify(copy)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

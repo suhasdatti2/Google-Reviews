@@ -27,8 +27,8 @@
 
   /* The OPTIQ Signature mark: fixed on the back of every card. */
   var MARK = [
-    { type: 'text', text: 'OPTIQ', font: 'modern', size: 25, ls: 0.62, x: 500, y: 560, r: 0, align: 'center' },
-    { type: 'text', text: 'SIGNATURE', font: 'modern', size: 9, ls: 0.8, x: 500, y: 590, r: 0, align: 'center' }
+    { type: 'icon', icon: 'optiq', w: 168, x: 500, y: 550, r: 0 },
+    { type: 'text', text: 'SIGNATURE', font: 'modern', size: 9, ls: 0.8, x: 500, y: 592, r: 0, align: 'center' }
   ];
 
   function mk(w, h) {
@@ -67,9 +67,9 @@
       var slow = 0;
       for (py = 0; py < H; py++) {
         slow = slow * 0.9 + (rnd() - 0.5) * 16;
-        var bias = (rnd() - 0.5) * 62 + slow, run = 0;
+        var bias = (rnd() - 0.5) * 46 + slow, run = 0;
         for (px = 0; px < W; px++) {
-          run = run * 0.965 + (rnd() - 0.5) * 9;
+          run = run * 0.94 + (rnd() - 0.5) * 9;
           v = clamp(128 + bias + run * 5 + (rnd() - 0.5) * 14);
           i = (py * W + px) * 4;
           d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
@@ -100,7 +100,8 @@
     roundRect(ctx, 0, 0, w, h, r);
     ctx.clip();
 
-    var body = ctx.createLinearGradient(w * 0.06, 0, w * 0.94, h);
+    /* light falls off from the top-left corner, as on the photographed cards */
+    var body = ctx.createRadialGradient(w * 0.10, -h * 0.02, 0, w * 0.10, -h * 0.02, w * 1.12);
     body.addColorStop(0, s[0]); body.addColorStop(0.52, s[1]); body.addColorStop(1, s[2]);
     ctx.fillStyle = body;
     ctx.fillRect(0, 0, w, h);
@@ -116,12 +117,12 @@
     /* broad highlight and falloff, so the face is never flat */
     ctx.globalCompositeOperation = 'screen';
     var hi = ctx.createRadialGradient(w * 0.24, h * 0.14, 0, w * 0.24, h * 0.14, w * 0.78);
-    hi.addColorStop(0, 'rgba(255,255,255,' + (0.10 + fin.hi) + ')');
+    hi.addColorStop(0, 'rgba(255,255,255,' + fin.hi + ')');
     hi.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = hi; ctx.fillRect(0, 0, w, h);
     ctx.globalCompositeOperation = 'multiply';
     var lo = ctx.createRadialGradient(w * 0.86, h * 0.98, 0, w * 0.86, h * 0.98, w * 0.7);
-    lo.addColorStop(0, 'rgba(0,0,0,0.30)'); lo.addColorStop(1, 'rgba(0,0,0,0)');
+    lo.addColorStop(0, 'rgba(0,0,0,' + fin.lo + ')'); lo.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = lo; ctx.fillRect(0, 0, w, h);
 
     /* mirror polish: a painted studio reflection with a soft horizon */
@@ -154,6 +155,21 @@
     ctx.lineWidth = Math.max(1, lw * 0.5);
     ctx.strokeStyle = 'rgba(0,0,0,0.16)'; ctx.stroke();
     ctx.restore();
+
+    /* polished rim (gold, rose, bronze): a bright band with a fine groove inside it */
+    if (col.rim) {
+      var rw = Math.max(3, w * 0.0105);
+      ctx.save();
+      roundRect(ctx, rw / 2, rw / 2, w - rw, h - rw, r - rw / 2);
+      var rg = ctx.createLinearGradient(0, 0, w, h);
+      rg.addColorStop(0, 'rgba(255,250,222,0.80)'); rg.addColorStop(0.5, 'rgba(255,240,190,0.50)'); rg.addColorStop(1, 'rgba(255,225,160,0.30)');
+      ctx.globalCompositeOperation = 'screen';
+      ctx.lineWidth = rw; ctx.strokeStyle = rg; ctx.stroke();
+      ctx.globalCompositeOperation = 'source-over';
+      roundRect(ctx, rw, rw, w - rw * 2, h - rw * 2, r - rw);
+      ctx.lineWidth = Math.max(1, rw * 0.14); ctx.strokeStyle = 'rgba(70,50,10,0.45)'; ctx.stroke();
+      ctx.restore();
+    }
   };
 
   /* ---------- element measuring + drawing ---------- */
@@ -277,20 +293,24 @@
     return c;
   }
 
-  R.paintEtch = function (ctx, mask, w, h) {
+  /* ink = { stops: [light, mid, dark], light: card is pale, lit: lit-wall colour }.
+     On pale cards the cut is shaded darker so it stays readable. */
+  R.paintEtch = function (ctx, mask, w, h, ink) {
+    ink = ink || {};
+    var st = ink.stops || D.INKS[0].stops, pale = !!ink.light, lit = ink.lit || 'rgba(255,255,255,0.9)';
     var S = w / D.W, d = Math.max(1, S * 1.7);
     ctx.clearRect(0, 0, w, h);
 
     /* soft occlusion halo where the cut meets the anodize */
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 5 * S; ctx.shadowOffsetX = 6000;
+    ctx.shadowColor = pale ? 'rgba(0,0,0,0.30)' : 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 5 * S; ctx.shadowOffsetX = 6000;
     ctx.drawImage(mask, -6000, 0);
     ctx.restore();
 
     /* bare brushed aluminium, clipped to the engraving */
     var t = mk(w, h), tx = t.getContext('2d');
     var sg = tx.createLinearGradient(0, 0, w, h);
-    sg.addColorStop(0, '#fbfcfd'); sg.addColorStop(0.45, '#cbd0d7'); sg.addColorStop(1, '#8c929b');
+    sg.addColorStop(0, st[0]); sg.addColorStop(0.45, st[1]); sg.addColorStop(1, st[2]);
     tx.fillStyle = sg; tx.fillRect(0, 0, w, h);
     tx.globalCompositeOperation = 'overlay'; tx.globalAlpha = 0.75;
     tx.drawImage(texture('brush'), 0, 0, w, h);
@@ -300,10 +320,10 @@
 
     /* cut walls: shadow on the upper-left wall, lit lower-right wall, and the
        anodized lip catching light just outside */
-    ctx.drawImage(strip(mask, w, h, d, d, 'rgba(0,0,0,0.62)', false), 0, 0);
-    ctx.drawImage(strip(mask, w, h, -d, -d, 'rgba(255,255,255,0.9)', false), 0, 0);
-    ctx.drawImage(strip(mask, w, h, d, d, 'rgba(255,255,255,0.30)', true), 0, 0);
-    ctx.drawImage(strip(mask, w, h, -d, -d, 'rgba(0,0,0,0.38)', true), 0, 0);
+    ctx.drawImage(strip(mask, w, h, d, d, pale ? 'rgba(0,0,0,0.50)' : 'rgba(0,0,0,0.62)', false), 0, 0);
+    ctx.drawImage(strip(mask, w, h, -d, -d, pale ? 'rgba(255,255,255,0.55)' : lit, false), 0, 0);
+    if (!pale) { ctx.drawImage(strip(mask, w, h, d, d, 'rgba(255,255,255,0.30)', true), 0, 0); }
+    ctx.drawImage(strip(mask, w, h, -d, -d, pale ? 'rgba(0,0,0,0.26)' : 'rgba(0,0,0,0.38)', true), 0, 0);
   };
 
   /* Render one side into face = { base, etch } canvases. */
@@ -318,7 +338,9 @@
     }
     face.etch.width = w; face.etch.height = h;
     var mask = R.mask(design, side, w, h);
-    R.paintEtch(face.etch.getContext('2d'), mask, w, h);
+    var ink = D.inkById(design.ink), b = D.colorById(design.color).stops[1];
+    var pale = (0.299 * parseInt(b.slice(1, 3), 16) + 0.587 * parseInt(b.slice(3, 5), 16) + 0.114 * parseInt(b.slice(5, 7), 16)) > 168;
+    R.paintEtch(face.etch.getContext('2d'), mask, w, h, { stops: pale ? ink.deep : ink.stops, light: pale, lit: ink.lit });
     return mask;
   };
 

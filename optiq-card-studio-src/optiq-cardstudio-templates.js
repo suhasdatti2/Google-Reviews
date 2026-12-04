@@ -44,9 +44,9 @@
     { id: 'minimal', name: 'Minimal', note: 'Quiet and centered', build: function (b) {
       return {
         front: [
-          text({ text: b.name, bind: 'name', size: 62, ls: 0.01, y: 285 }),
-          text({ text: b.tagline, bind: 'tagline', font: 'mono', size: 19, ls: 0.32, up: true, y: 352 }),
-          icon('nfc', { w: 50, y: 540 })
+          text({ text: b.name, bind: 'name', font: 'signature', size: 50, ls: 0.36, up: true, y: 292, grow: 1.5, fill: 540 }),
+          text({ text: b.tagline, bind: 'tagline', font: 'mono', size: 16, ls: 0.36, up: true, y: 372 }),
+          icon('nfc', { w: 44, y: 548 })
         ],
         back: [
           icon('nfc', { w: 150, y: 250 }),
@@ -128,30 +128,33 @@
   ];
   S.templateById = function (id) { for (var i = 0; i < S.TEMPLATES.length; i++) { if (S.TEMPLATES[i].id === id) { return S.TEMPLATES[i]; } } return S.TEMPLATES[0]; };
 
-  /* Real-world looks for the gallery; each one is a complete, editable design. */
+  /* Example designs for the gallery. The first four are the real signature
+     series: matte black with silver, matte black with gold, matte white, and
+     brushed gold. Each one is a complete, editable design. */
   S.EXAMPLES = [
-    { name: 'Harbor Coffee Co.', tagline: 'Loved by locals since 2014', color: 'space',     finish: 'brushed', tpl: 'minimal' },
-    { name: 'Luna Dental',       tagline: 'Smile. Then tell us.',      color: 'titanium',  finish: 'mirror',  tpl: 'review'  },
-    { name: 'Noir Barbershop',   tagline: 'Sharp cuts, honest chairs', color: 'midnight',  finish: 'bead',    tpl: 'bold'    },
-    { name: 'Maison Rose',       tagline: 'Atelier de beauté',         color: 'rose',      finish: 'matte',   tpl: 'luxury'  },
-    { name: 'Pacific Sushi',     tagline: 'Fresh daily',               color: 'blue',      finish: 'brushed', tpl: 'split'   },
-    { name: 'Verde Spa',         tagline: 'Restore. Renew. Review.',   color: 'emerald',   finish: 'mirror',  tpl: 'luxury'  }
+    { name: 'Harbor Coffee Co.', tagline: 'Loved by locals since 2014', color: 'midnight',  finish: 'matte',   ink: 'silver', tpl: 'minimal' },
+    { name: 'Noir Barbershop',   tagline: 'Sharp cuts, honest chairs', color: 'midnight',  finish: 'matte',   ink: 'gold',   tpl: 'minimal' },
+    { name: 'Luna Dental',       tagline: 'Smile. Then tell us.',      color: 'pearl',     finish: 'matte',   ink: 'silver', tpl: 'minimal' },
+    { name: 'Maison Dor\u00e9e',  tagline: 'Atelier de beaut\u00e9',     color: 'champagne', finish: 'brushed', ink: 'silver', tpl: 'minimal' },
+    { name: 'Pacific Sushi',     tagline: 'Fresh daily',               color: 'blue',      finish: 'brushed', ink: 'silver', tpl: 'split'   },
+    { name: 'Verde Spa',         tagline: 'Restore. Renew. Review.',   color: 'emerald',   finish: 'mirror',  ink: 'silver', tpl: 'luxury'  }
   ];
 
   /* "Surprise me": curated pairings so every roll looks intentional. */
   S.LOOKS = [
-    { color: 'midnight',  finish: 'brushed', tpl: 'minimal' }, { color: 'space',    finish: 'bead',    tpl: 'bold'   },
-    { color: 'titanium',  finish: 'mirror',  tpl: 'review'  }, { color: 'blue',     finish: 'brushed', tpl: 'split'  },
-    { color: 'crimson',   finish: 'matte',   tpl: 'bold'    }, { color: 'emerald',  finish: 'mirror',  tpl: 'luxury' },
-    { color: 'purple',    finish: 'bead',    tpl: 'review'  }, { color: 'rose',     finish: 'matte',   tpl: 'luxury' },
-    { color: 'champagne', finish: 'brushed', tpl: 'minimal' }, { color: 'bronze',   finish: 'bead',    tpl: 'split'  },
-    { color: 'midnight',  finish: 'mirror',  tpl: 'luxury'  }, { color: 'titanium', finish: 'brushed', tpl: 'bold'   }
+    { color: 'midnight',  finish: 'matte',   ink: 'silver', tpl: 'minimal' }, { color: 'midnight',  finish: 'matte',   ink: 'gold',   tpl: 'minimal' },
+    { color: 'pearl',     finish: 'matte',   ink: 'silver', tpl: 'minimal' }, { color: 'champagne', finish: 'brushed', ink: 'silver', tpl: 'minimal' },
+    { color: 'space',     finish: 'bead',    ink: 'silver', tpl: 'bold'    }, { color: 'titanium',  finish: 'mirror',  ink: 'silver', tpl: 'review'  },
+    { color: 'blue',      finish: 'brushed', ink: 'silver', tpl: 'split'   }, { color: 'crimson',   finish: 'matte',   ink: 'silver', tpl: 'bold'    },
+    { color: 'emerald',   finish: 'mirror',  ink: 'silver', tpl: 'luxury'  }, { color: 'purple',    finish: 'bead',    ink: 'silver', tpl: 'review'  },
+    { color: 'rose',      finish: 'matte',   ink: 'silver', tpl: 'luxury'  }, { color: 'bronze',    finish: 'bead',    ink: 'gold',   tpl: 'split'   },
+    { color: 'midnight',  finish: 'mirror',  ink: 'gold',   tpl: 'luxury'  }
   ];
   S.TAGLINES = ['Loved by locals', 'Tap. Review. Repeat.', 'Tell us how we did', 'Your words, our reward', 'Five stars start here', 'Thank you for visiting'];
 
   /* Build a complete design from a look + brand. */
   S.designFrom = function (look, brand, o) {
     var t = S.templateById(look.tpl).build(brand, o || {});
-    return { color: look.color, finish: look.finish, brand: brand, qty: 1, front: t.front, back: t.back };
+    return { color: look.color, finish: look.finish, ink: look.ink || 'silver', brand: brand, qty: 1, front: t.front, back: t.back };
   };
 })(window);
