@@ -1,0 +1,168 @@
+{%- comment -%}
+  OPTIQ Card Studio.
+
+  A configurator where customers design their own anodized aluminium
+  OPTIQ Signature card: live 3D preview, colours, finishes, laser-engraving
+  editor, templates, quantity pricing, share link, and add to cart.
+
+  This file only outputs the shell: heading, settings as JSON, and the
+  "request an order" form (Shopify's own contact form, so spam protection
+  works). Everything else is built by assets/optiq-cardstudio-app.js into
+  #optiq-cardstudio.
+
+  Cart: the studio adds the product's variant (variant_id, or the first
+  available one) with the full design as line item properties. Shopify
+  charges variant price x quantity, so finish add-ons and quantity discounts
+  shown in the studio are an estimate that the team confirms. The studio says
+  so in the interface; change that wording in the "Estimate note" setting.
+
+  File names and the .ocs- class prefix are deliberate: assets/optiq-studio.css
+  already belongs to the header and footer, so nothing here may share its name.
+{%- endcomment -%}
+
+{%- liquid
+  assign p = section.settings.product
+  unless p
+    assign p = all_products['laser-engraved-signature-card']
+  endunless
+
+  assign vid = section.settings.variant_id | plus: 0
+  assign v = p.selected_or_first_available_variant
+  if vid > 0
+    for pv in p.variants
+      if pv.id == vid
+        assign v = pv
+      endif
+    endfor
+  endif
+
+  assign base = section.settings.base_price
+  if base == blank or base == 0
+    if v
+      assign base = v.price | divided_by: 100.0
+    else
+      assign base = 139.99
+    endif
+  endif
+  assign badges = section.blocks | where: 'type', 'badge'
+-%}
+
+{{ 'optiq-cardstudio.css' | asset_url | stylesheet_tag }}
+
+<section class="ocs-sec" id="customize" style="--ocs-top: {{ section.settings.sticky_offset | default: 64 }}px" {{ section.shopify_attributes }}>
+  <div class="ocs-wrap">
+
+    <header class="ocs-head">
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="ocs-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+      {%- endif -%}
+      <h2 class="ocs-title">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.body != blank -%}
+        <p class="ocs-lede">{{ section.settings.body | escape }}</p>
+      {%- endif -%}
+      {%- if badges.size > 0 -%}
+        <ul class="ocs-badges">
+          {%- for b in badges -%}
+            <li {{ b.shopify_attributes }}>{{ b.settings.text | escape }}</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </header>
+
+    {%- capture ocs_config -%}
+      {
+        "currency": {{ cart.currency.iso_code | json }},
+        "basePrice": {{ base | json }},
+        "reviewUrl": {{ section.settings.default_review_url | json }},
+        "finishPrices": {{ section.settings.finish_prices | json }},
+        "tiers": {{ section.settings.tiers | json }},
+        "notice": {{ section.settings.notice | json }},
+        "gallery": {{ section.settings.show_gallery | json }},
+        "variantId": {% if v and v.available %}{{ v.id | json }}{% else %}null{% endif %},
+        "extrasUrl": {{ 'optiq-cardstudio-extras.js' | asset_url | json }}
+      }
+    {%- endcapture -%}
+
+    <div id="optiq-cardstudio" class="ocs-root" data-config="{{ ocs_config | strip | escape }}">
+      <div class="ocs-skel" aria-hidden="true"></div>
+      <noscript>
+        <p class="ocs-lede">The Card Studio needs JavaScript.{% if p %} <a href="{{ p.url }}">View the card</a> instead.{% endif %}</p>
+      </noscript>
+    </div>
+
+    {%- comment -%} Request-an-order form. The script clones this into a dialog. {%- endcomment -%}
+    <template id="ocs-order-tpl">
+      {%- form 'contact', id: 'ocs-order-form', class: 'ocs-orderform', return_to: request.path -%}
+        {%- if form.posted_successfully? -%}<span data-ocs-posted hidden></span>{%- endif -%}
+        {%- if form.errors -%}<span data-ocs-error hidden></span>{%- endif -%}
+        <h3>Request an order</h3>
+        <p>Tell us where to reach you. We will confirm the artwork, the final price and the lead time before anything is engraved.</p>
+        <div class="ocs-sum" data-ocs-sum></div>
+        <label class="ocs-field"><span>Your name</span><input class="ocs-in" name="contact[name]" required autocomplete="name"></label>
+        <label class="ocs-field"><span>Email</span><input class="ocs-in" type="email" name="contact[email]" required autocomplete="email"></label>
+        <label class="ocs-field"><span>Phone (optional)</span><input class="ocs-in" type="tel" name="contact[phone]" autocomplete="tel"></label>
+        <label class="ocs-field"><span>Your Google review link</span><input class="ocs-in" type="url" name="contact[Review link]" data-ocs-url placeholder="https://g.page/r/..."></label>
+        <input type="hidden" name="contact[body]" data-ocs-body>
+        <div class="ocs-dlg-actions">
+          <button type="button" class="ocs-btn" data-ocs-close>Cancel</button>
+          <button type="submit" class="ocs-btn ocs-btn--primary">Send request</button>
+        </div>
+      {%- endform -%}
+    </template>
+
+  </div>
+</section>
+
+<script src="{{ 'optiq-qr.js' | asset_url }}" defer></script>
+<script src="{{ 'optiq-cardstudio-data.js' | asset_url }}" defer></script>
+<script src="{{ 'optiq-cardstudio-render.js' | asset_url }}" defer></script>
+<script src="{{ 'optiq-cardstudio-templates.js' | asset_url }}" defer></script>
+<script src="{{ 'optiq-cardstudio-app.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Card Studio",
+  "tag": "div",
+  "class": "optiq-card-studio",
+  "settings": [
+    { "type": "header", "content": "Heading" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Card Studio" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Design your OPTIQ card." },
+    { "type": "textarea", "id": "body", "label": "Intro", "default": "Every card is real anodized aluminium, laser-engraved with your design. Pick a colour and finish, place your logo, and watch it come to life." },
+
+    { "type": "header", "content": "Product and pricing" },
+    { "type": "product", "id": "product", "label": "Card product", "info": "The cart adds this product. Leave empty to use laser-engraved-signature-card." },
+    { "type": "text", "id": "variant_id", "label": "Variant ID (optional)", "info": "Numeric variant id to add to the cart. Leave empty to use the first available variant." },
+    { "type": "number", "id": "base_price", "label": "Base price per card", "info": "Leave empty to use the variant's price." },
+    { "type": "text", "id": "finish_prices", "label": "Finish add-ons per card", "default": "matte:0,brushed:0,bead:10,mirror:20", "info": "finish:amount, comma separated. Finishes: matte, brushed, bead, mirror." },
+    { "type": "text", "id": "tiers", "label": "Quantity discounts", "default": "1:0,5:5,10:10,25:15,50:20,100:25", "info": "quantity:percent off, comma separated. These are the quantity buttons." },
+    { "type": "textarea", "id": "notice", "label": "Estimate note", "default": "Prices shown are an estimate. Your cart holds the base card; our team confirms finish and volume pricing before engraving begins." },
+
+    { "type": "header", "content": "Review link" },
+    { "type": "text", "id": "default_review_url", "label": "Sample review link", "default": "https://g.page/r/your-business/review", "info": "Shown until the customer pastes their own. It becomes the QR code and the tap preview." },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "sticky_offset", "label": "Mobile sticky offset", "min": 0, "max": 140, "step": 4, "unit": "px", "default": 64, "info": "On phones the card stays in view while options scroll. Match this to your header height." },
+    { "type": "checkbox", "id": "show_gallery", "label": "Show example designs", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Badge",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "Anodized aluminium" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Card Studio",
+      "blocks": [
+        { "type": "badge", "settings": { "text": "Real anodized aluminium" } },
+        { "type": "badge", "settings": { "text": "Laser engraved" } },
+        { "type": "badge", "settings": { "text": "NFC programmed to your link" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

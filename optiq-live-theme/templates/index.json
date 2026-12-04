@@ -360,47 +360,51 @@
         "business": "Your Business"
       }
     },
-    "customize": {
-      "type": "optiq-customize",
+    "studio": {
+      "type": "optiq-card-studio",
       "blocks": {
-        "k1": {
-          "type": "check",
+        "b1": {
+          "type": "badge",
           "settings": {
-            "text": "Programmed with your review link"
+            "text": "Real anodized aluminium"
           }
         },
-        "k2": {
-          "type": "check",
+        "b2": {
+          "type": "badge",
           "settings": {
-            "text": "Tap-tested before it ships"
+            "text": "Laser engraved"
           }
         },
-        "k3": {
-          "type": "check",
+        "b3": {
+          "type": "badge",
           "settings": {
-            "text": "Works with iPhone and Android"
+            "text": "NFC programmed to your link"
+          }
+        },
+        "b4": {
+          "type": "badge",
+          "settings": {
+            "text": "Ships ready to tap"
           }
         }
       },
       "block_order": [
-        "k1",
-        "k2",
-        "k3"
+        "b1",
+        "b2",
+        "b3",
+        "b4"
       ],
       "settings": {
-        "eyebrow": "Make it yours",
-        "heading": "Finishes, engraving, set up for you.",
-        "body": "Pick the finish that fits your counter. We handle the rest, then ship it ready to tap.",
-        "finish_label": "Finish",
-        "finish_title": "Choose your finish",
-        "engrave_label": "Engraving",
-        "engrave_title": "Your logo, permanently.",
-        "engrave_text": "Real laser engraving into premium metal - never printed, stickered, or inked.",
-        "program_label": "Set up",
-        "program_title": "Programmed before it ships.",
-        "program_text": "Send us your review link and every card arrives set up and ready to use.",
-        "options_label": "Every option",
-        "options_title": "Sizes, packs and extras, straight from the shop."
+        "eyebrow": "Card Studio",
+        "heading": "Design your OPTIQ card.",
+        "body": "Every card is real anodized aluminium, laser-engraved with your design. Pick a colour and finish, place your logo, and watch it come to life.",
+        "product": "laser-engraved-signature-card",
+        "finish_prices": "matte:0,brushed:0,bead:10,mirror:20",
+        "tiers": "1:0,5:5,10:10,25:15,50:20,100:25",
+        "notice": "Prices shown are an estimate. Your cart holds the base card; our team confirms finish and volume pricing before engraving begins.",
+        "default_review_url": "https://g.page/r/your-business/review",
+        "sticky_offset": 64,
+        "show_gallery": true
       }
     },
     "compare": {
@@ -482,7 +486,7 @@
     "marquee",
     "signature",
     "tap",
-    "customize",
+    "studio",
     "collection",
     "compare",
     "closing"
