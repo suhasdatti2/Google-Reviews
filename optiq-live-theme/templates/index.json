@@ -290,6 +290,38 @@
     "tap": {
       "type": "optiq-tap-demo",
       "blocks": {
+        "a1": {
+          "type": "card",
+          "settings": {
+            "name": "Black",
+            "built_in": "black",
+            "finish": "Black Anodized Stainless Steel"
+          }
+        },
+        "a2": {
+          "type": "card",
+          "settings": {
+            "name": "Gold",
+            "built_in": "gold",
+            "finish": "Gold-Plated Stainless Steel"
+          }
+        },
+        "a3": {
+          "type": "card",
+          "settings": {
+            "name": "White",
+            "built_in": "white",
+            "finish": "White Anodized Steel"
+          }
+        },
+        "a4": {
+          "type": "card",
+          "settings": {
+            "name": "Black and gold",
+            "built_in": "black_gold",
+            "finish": "Anodized Premium Brass"
+          }
+        },
         "t1": {
           "type": "step",
           "settings": {
@@ -313,6 +345,10 @@
         }
       },
       "block_order": [
+        "a1",
+        "a2",
+        "a3",
+        "a4",
         "t1",
         "t2",
         "t3"

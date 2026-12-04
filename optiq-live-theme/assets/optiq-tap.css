@@ -1,0 +1,26 @@
+/* OPTIQ - tap demo with the real Signature card photos
+   (sections/optiq-tap-demo.liquid). Loaded after optiq-refine.css.
+
+   The card faces are cut-outs with transparent corners, so the shadow is
+   drawn on the image (drop-shadow follows the card's actual outline) rather
+   than on the button box. All faces stack in the same spot; one is shown. */
+.pr-card--photo { background: none; box-shadow: none; border-radius: 0; }
+.pr-card__face { position: absolute; inset: 0; display: block; opacity: 0; pointer-events: none; transition: opacity 500ms var(--pr-ease); }
+.pr-card__face.is-on { opacity: 1; }
+.pr-card__face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 2px 3px rgba(16, 16, 16, 0.22)) drop-shadow(0 30px 26px rgba(16, 16, 16, 0.32));
+}
+
+/* Finish picker under the stage */
+.pr-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 8px 0; }
+.pr-pick__shop { margin-left: auto; }
+@media (max-width: 640px) { .pr-pick__shop { margin-left: 0; width: 100%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-card__face { transition-duration: 0.001ms !important; }
+}

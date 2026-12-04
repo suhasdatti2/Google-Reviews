@@ -5,9 +5,19 @@
   into view and again on "Replay" or when the card is clicked. Under
   reduced motion it jumps straight to the finished state.
 
+  The card in the demo is a real OPTIQ Signature metal card. Each "Card
+  finish" block is one finish the visitor can pick; picking one swaps the
+  card face and replays the tap.
+
   The business name on the phone is a setting, and the screen is labelled
   a demo - nothing here pretends to be a real customer review.
 {%- endcomment -%}
+
+{%- liquid
+  assign p_metal = all_products['laser-engraved-signature-card']
+  assign cards = section.blocks | where: 'type', 'card'
+  assign steps = section.blocks | where: 'type', 'step'
+-%}
 
 <section class="stu-page pr-sec pr-tap" id="how-it-works" {{ section.shopify_attributes }}>
   <div class="stu-wrap">
@@ -23,7 +33,7 @@
         {%- endif -%}
 
         <ol class="pr-steps" data-pr-steps data-o-reveal>
-          {%- for block in section.blocks -%}
+          {%- for block in steps -%}
             <li class="pr-step{% if forloop.first %} is-current{% endif %}" {{ block.shopify_attributes }}>
               <span class="pr-step__n">{{ forloop.index }}</span>
               <div>
@@ -63,8 +73,30 @@
 
             <div class="pr-rings" aria-hidden="true"><span class="pr-ring"></span><span class="pr-ring"></span><span class="pr-ring"></span></div>
 
-            <button type="button" class="pr-card" data-pr-card aria-label="Tap the card to the phone">
-              {%- if section.settings.card_image != blank -%}
+            <button type="button" class="pr-card{% if cards.size > 0 %} pr-card--photo{% endif %}" data-pr-card aria-label="Tap the card to the phone">
+              {%- if cards.size > 0 -%}
+                {%- for block in cards -%}
+                  {%- liquid
+                    case block.settings.built_in
+                      when 'gold'
+                        assign face = 'optiq-card-gold.webp' | asset_url
+                      when 'white'
+                        assign face = 'optiq-card-white.webp' | asset_url
+                      when 'black_gold'
+                        assign face = 'optiq-card-black-gold.webp' | asset_url
+                      else
+                        assign face = 'optiq-card-black.webp' | asset_url
+                    endcase
+                  -%}
+                  <span class="pr-card__face{% if forloop.first %} is-on{% endif %}" data-pr-face {{ block.shopify_attributes }}>
+                    {%- if block.settings.image != blank -%}
+                      {{ block.settings.image | image_url: width: 1100 | image_tag: loading: 'lazy', widths: '480, 720, 1100', sizes: '(max-width: 960px) 60vw, 30vw', alt: block.settings.name, draggable: 'false' }}
+                    {%- else -%}
+                      <img src="{{ face }}" alt="{{ block.settings.name | escape }}" width="1000" height="622" loading="lazy" draggable="false">
+                    {%- endif -%}
+                  </span>
+                {%- endfor -%}
+              {%- elsif section.settings.card_image != blank -%}
                 {{ section.settings.card_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '360, 540, 720, 900', sizes: '(max-width: 960px) 60vw, 30vw', alt: '', style: 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit' }}
               {%- else -%}
                 <span class="pr-card__mark">OPTIQ</span>
@@ -73,6 +105,45 @@
               {%- endif -%}
             </button>
           </div>
+
+          {%- if cards.size > 0 -%}
+            <div class="pr-pick" role="group" aria-label="Card finish">
+              {%- for block in cards -%}
+                {%- liquid
+                  case block.settings.built_in
+                    when 'gold'
+                      assign fa = '#e9d28a'
+                      assign fb = '#b08a2e'
+                    when 'white'
+                      assign fa = '#ffffff'
+                      assign fb = '#e2e0da'
+                    when 'black_gold'
+                      assign fa = '#2a2a28'
+                      assign fb = '#b8922f'
+                    else
+                      assign fa = '#3a3a38'
+                      assign fb = '#101010'
+                  endcase
+                  assign link = p_metal.url
+                  assign low = 999999999
+                  if block.settings.finish != blank
+                    for v in p_metal.variants
+                      if v.available and v.option1 == block.settings.finish and v.price < low
+                        assign low = v.price
+                        assign link = v.url
+                      endif
+                    endfor
+                  endif
+                -%}
+                <button type="button" class="pr-swatch{% if forloop.first %} is-active{% endif %}" data-pr-pick data-name="{{ block.settings.name | escape }}" data-url="{{ link | escape }}" style="--fa: {{ fa }}; --fb: {{ fb }};" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+                  <i aria-hidden="true"></i>{{ block.settings.name | escape }}
+                </button>
+              {%- endfor -%}
+              {%- if p_metal != blank -%}
+                <a class="pr-finish__link pr-pick__shop" data-pr-shop href="{{ p_metal.url }}">Shop {{ cards.first.settings.name | escape }}</a>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
 
           <div class="pr-stage__bar">
             <span class="pr-stage__note">Interactive demo</span>
@@ -85,6 +156,7 @@
   </div>
 </section>
 
+{{ 'optiq-tap.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'optiq-tap.js' | asset_url }}" defer></script>
 
 {% schema %}
@@ -95,9 +167,31 @@
     { "type": "text", "id": "heading", "label": "Heading", "default": "One tap. Your review page opens." },
     { "type": "textarea", "id": "body", "label": "Intro", "default": "Customers tap their phone on the card and your Google review page opens instantly. No app. No QR code." },
     { "type": "text", "id": "business", "label": "Business name shown on the phone", "default": "Your Business" },
-    { "type": "image_picker", "id": "card_image", "label": "Card face (optional)", "info": "Replaces the drawn card with a photo of your real card." }
+    { "type": "image_picker", "id": "card_image", "label": "Card face (optional)", "info": "Only used when there are no Card finish blocks below." }
   ],
   "blocks": [
+    {
+      "type": "card",
+      "name": "Card finish",
+      "limit": 6,
+      "settings": [
+        { "type": "text", "id": "name", "label": "Name", "default": "Black" },
+        {
+          "type": "select",
+          "id": "built_in",
+          "label": "Built-in photo",
+          "options": [
+            { "value": "black", "label": "Black, silver logo" },
+            { "value": "gold", "label": "Gold" },
+            { "value": "white", "label": "White" },
+            { "value": "black_gold", "label": "Black, gold logo" }
+          ],
+          "default": "black"
+        },
+        { "type": "image_picker", "id": "image", "label": "Your own photo (optional)", "info": "Replaces the built-in photo. Use a card cut-out with transparent corners." },
+        { "type": "text", "id": "finish", "label": "Shop link finish (optional)", "info": "Exact Finish value on the Metal Card product, e.g. Gold-Plated Stainless Steel. Leave blank to link to the product." }
+      ]
+    },
     {
       "type": "step",
       "name": "Step",
@@ -112,6 +206,10 @@
     {
       "name": "Tap demo",
       "blocks": [
+        { "type": "card", "settings": { "name": "Black", "built_in": "black", "finish": "Black Anodized Stainless Steel" } },
+        { "type": "card", "settings": { "name": "Gold", "built_in": "gold", "finish": "Gold-Plated Stainless Steel" } },
+        { "type": "card", "settings": { "name": "White", "built_in": "white", "finish": "White Anodized Steel" } },
+        { "type": "card", "settings": { "name": "Black and gold", "built_in": "black_gold", "finish": "Anodized Premium Brass" } },
         { "type": "step", "settings": { "title": "Tap the card", "text": "Your customer holds their phone near the card. No app to open." } },
         { "type": "step", "settings": { "title": "Your page opens", "text": "Your Google review page loads instantly." } },
         { "type": "step", "settings": { "title": "They leave a review", "text": "While the good experience is still fresh." } }

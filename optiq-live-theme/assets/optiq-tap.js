@@ -51,6 +51,32 @@
       at(3100, function () { stage.classList.add('is-rated'); mark(steps.length - 1); });
     }
 
+    /* Card finish picker: swap the face on the card, then replay the tap so
+       the visitor sees that finish being tapped. */
+    var picks = [].slice.call(stage.querySelectorAll('[data-pr-pick]'));
+    var faces = [].slice.call(stage.querySelectorAll('[data-pr-face]'));
+    var shop = stage.querySelector('[data-pr-shop]');
+
+    function choose(i) {
+      picks.forEach(function (b, k) {
+        b.classList.toggle('is-active', k === i);
+        b.setAttribute('aria-pressed', k === i ? 'true' : 'false');
+      });
+      faces.forEach(function (f, k) { f.classList.toggle('is-on', k === i); });
+      var b = picks[i];
+      if (!b) { return; }
+      var name = b.getAttribute('data-name') || '';
+      if (shop) {
+        shop.setAttribute('href', b.getAttribute('data-url') || '#');
+        shop.textContent = 'Shop ' + name;
+      }
+      if (card) { card.setAttribute('aria-label', 'Tap the ' + name + ' card to the phone'); }
+    }
+    picks.forEach(function (b, i) {
+      b.addEventListener('click', function () { choose(i); play(); });
+    });
+    if (picks.length) { choose(0); }
+
     if (replay) { replay.addEventListener('click', play); }
     if (card) { card.addEventListener('click', play); }
 
