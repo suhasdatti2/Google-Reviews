@@ -325,15 +325,15 @@
         "t1": {
           "type": "step",
           "settings": {
-            "title": "Tap the card",
-            "text": "Your customer holds their phone near the card. No app to open."
+            "title": "Tap the top of the phone",
+            "text": "That is where the NFC reader sits. No app to open, nothing to scan."
           }
         },
         "t2": {
           "type": "step",
           "settings": {
-            "title": "Your page opens",
-            "text": "Your Google review page loads instantly."
+            "title": "A pop-up appears",
+            "text": "Tap it and your Google review page opens right in the browser."
           }
         },
         "t3": {

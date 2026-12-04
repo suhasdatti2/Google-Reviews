@@ -53,21 +53,52 @@
             <div class="pr-phone" aria-hidden="true">
               <div class="pr-phone__screen">
                 <div class="pr-phone__island"></div>
+
+                {%- comment -%} Lock screen {%- endcomment -%}
                 <div class="pr-home">
+                  <span class="pr-lock__date">Tuesday, March 4</span>
                   <span class="pr-home__time">9:41</span>
-                  <span class="pr-home__hint">Hold near the card</span>
+                  <span class="pr-lock__btn pr-lock__btn--l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3h7l-1 5v2l1.5 1.5V19a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-7.5L9.5 10V8z"/><path d="M12 13v3"/></svg></span>
+                  <span class="pr-lock__btn pr-lock__btn--r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.4-2h6.2l1.4 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg></span>
                 </div>
+
+                {%- comment -%} The iOS notification an NFC tag triggers {%- endcomment -%}
+                <div class="pr-notif">
+                  <span class="pr-notif__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8.5 8.2a5 5 0 0 1 0 7.6M12 5.4a9 9 0 0 1 0 13.2M15.5 2.8a13 13 0 0 1 0 18.4"/><circle cx="5" cy="12" r="1.3" fill="currentColor"/></svg></span>
+                  <span class="pr-notif__text">
+                    <b>Website NFC Tag</b>
+                    <span>Open &ldquo;{{ section.settings.nfc_domain | default: 'g.page' | escape }}&rdquo; in Safari</span>
+                  </span>
+                  <span class="pr-notif__side">
+                    <em>now</em>
+                    <svg class="pr-notif__safari" viewBox="0 0 24 24"><defs><linearGradient id="prSaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ac8fa"/><stop offset="1" stop-color="#0a5bf0"/></linearGradient></defs><circle cx="12" cy="12" r="11" fill="url(#prSaf)"/><circle cx="12" cy="12" r="9.2" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".5" stroke-dasharray=".4 1.2"/><path d="M17.5 6.5l-3.6 7.4-3.8-3.8z" fill="#ff3b30"/><path d="M6.5 17.5l3.6-7.4 3.8 3.8z" fill="#fff"/></svg>
+                  </span>
+                </div>
+
+                {%- comment -%} The Google review page that opens {%- endcomment -%}
                 <div class="pr-review">
-                  <span class="pr-review__mark">{{ section.settings.business | default: 'Your Business' | strip | slice: 0, 1 | upcase }}</span>
-                  <span class="pr-review__biz">{{ section.settings.business | default: 'Your Business' | escape }}</span>
-                  <span class="pr-review__sub">Rate your experience</span>
-                  <div class="pr-stars">
+                  <div class="pr-g__bar">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>
+                    <span>{{ section.settings.business | default: 'Your Business' | escape }}</span>
+                  </div>
+                  <div class="pr-g__note">
+                    <span>Posting publicly across Google</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.2M12 7.8h.01"/></svg>
+                  </div>
+                  <div class="pr-g__stars">
                     {%- for i in (1..5) -%}
-                      <svg class="pr-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2 6.3 20.3l1.2-6.4L2.8 9.5l6.4-.8L12 2.8z"/></svg>
+                      <svg class="pr-gstar" viewBox="0 0 24 24"><path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6.1L12 16.7 6.6 19.8l1.2-6.1-4.5-4.2 6.1-.7z"/></svg>
                     {%- endfor -%}
                   </div>
-                  <span class="pr-post">Post review</span>
+                  <div class="pr-g__box">Share details of your own experience at this place</div>
+                  <div class="pr-g__post">Post</div>
                 </div>
+
+                <div class="pr-status">
+                  <span>9:41</span>
+                  <svg viewBox="0 0 60 12" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx=".8"/><rect x="5" y="5" width="3" height="6" rx=".8"/><rect x="10" y="3" width="3" height="8" rx=".8"/><rect x="15" y="1" width="3" height="10" rx=".8"/><path d="M29 3.2c3 0 5.6 1.2 7.5 3.1l-1.3 1.3A8.6 8.6 0 0 0 29 5.1a8.6 8.6 0 0 0-6.2 2.5l-1.3-1.3A10.4 10.4 0 0 1 29 3.2zm0 3.6c1.9 0 3.6.8 4.8 2l-1.4 1.4a4.6 4.6 0 0 0-6.8 0l-1.4-1.4c1.2-1.2 2.9-2 4.8-2zm0 3.4l1.5 1.6h-3z"/><rect x="41" y="1.2" width="15" height="9.6" rx="3" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="42.6" y="2.8" width="11.8" height="6.4" rx="1.8"/><rect x="57" y="4.4" width="1.6" height="3.2" rx=".8" fill-opacity=".5"/></svg>
+                </div>
+                <span class="pr-homebar"></span>
               </div>
             </div>
 
@@ -167,6 +198,7 @@
     { "type": "text", "id": "heading", "label": "Heading", "default": "One tap. Your review page opens." },
     { "type": "textarea", "id": "body", "label": "Intro", "default": "Customers tap their phone on the card and your Google review page opens instantly. No app. No QR code." },
     { "type": "text", "id": "business", "label": "Business name shown on the phone", "default": "Your Business" },
+    { "type": "text", "id": "nfc_domain", "label": "Website shown in the phone notification", "default": "g.page", "info": "iPhones show the site a tag opens, e.g. g.page for Google review links." },
     { "type": "image_picker", "id": "card_image", "label": "Card face (optional)", "info": "Only used when there are no Card finish blocks below." }
   ],
   "blocks": [

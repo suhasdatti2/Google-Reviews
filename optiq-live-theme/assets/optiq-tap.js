@@ -30,25 +30,31 @@
       steps.forEach(function (el, i) { el.classList.toggle('is-current', i === index); });
     }
 
+    var STATES = ['is-tapping', 'is-ringing', 'is-notify', 'is-press', 'is-open', 'is-rated'];
+
     function finished() {
+      stage.classList.remove.apply(stage.classList, STATES);
       stage.classList.add('is-tapping', 'is-open', 'is-rated');
-      stage.classList.remove('is-ringing');
       mark(steps.length - 1);
     }
 
     function reset() {
-      stage.classList.remove('is-tapping', 'is-ringing', 'is-open', 'is-rated');
+      stage.classList.remove.apply(stage.classList, STATES);
       mark(0);
     }
 
+    /* The order of a real tap: card to the top of the phone, NFC rings, the
+       notification drops in, it is tapped, the review page opens, the stars
+       are filled. */
     function play() {
       clear();
       if (reduce) { finished(); return; }
       reset();
       at(350, function () { stage.classList.add('is-tapping'); mark(0); });
       at(1500, function () { stage.classList.add('is-ringing'); });
-      at(2100, function () { stage.classList.add('is-open'); mark(Math.min(1, steps.length - 1)); });
-      at(3100, function () { stage.classList.add('is-rated'); mark(steps.length - 1); });
+      at(1950, function () { stage.classList.add('is-notify'); mark(Math.min(1, steps.length - 1)); });
+      at(3600, function () { stage.classList.add('is-press'); });
+      at(3850, function () { stage.classList.remove('is-press'); stage.classList.add('is-open', 'is-rated'); mark(steps.length - 1); });
     }
 
     /* Card finish picker: swap the face on the card, then replay the tap so
