@@ -1,0 +1,157 @@
+/* ==========================================================================
+   OPTIQ - cylinder carousel (sections/optiq-cylinder-carousel.liquid)
+
+   A gently curved cylinder, not a full 360deg drum: 10 cards span roughly
+   260deg of arc (--cyl-step * 10 cards), so the carousel always reads as a
+   shallow curve with a clear front, never a wraparound wheel. The curve
+   comes entirely from 3D positioning (rotateY + translateZ) - card photos
+   are never stretched or cropped to fake it; every photo sits in a fixed
+   3:4 box with object-fit: contain.
+
+   Each card is the photo only. Name/price/"Shop now" live in one shared
+   caption below the stage, updated by JS to whichever card is currently
+   nearest the front - ten simultaneous text labels crowded along a curved
+   arc become illegible at narrow widths (overlapping captions under
+   adjacent cards), where one caption for the focused card reads cleanly at
+   every size.
+
+   All rotation (auto, wheel, drag, click-to-select) is driven by JS writing
+   the --cyl-rot custom property every frame (assets/optiq-cylinder.js).
+   Nothing here animates a custom property directly, which avoids needing
+   @property registration for an animatable <angle>.
+   ========================================================================== */
+
+.o-cyl-section {
+  padding-top: var(--o-section-tight);
+  padding-bottom: var(--o-section-tight);
+  background: var(--o-bg);
+  text-align: center;
+}
+
+.o-cyl-section .stu-eyebrow,
+.o-cyl-section .stu-h2 { display: block; }
+
+.o-cyl-section__sub {
+  max-width: 46ch;
+  margin: 10px auto 0;
+  color: var(--o-ink-2);
+}
+
+.o-cyl {
+  --cyl-step: 26deg;
+  --cyl-radius: clamp(220px, 30vw, 440px);
+  --cyl-rot: 0deg;
+
+  position: relative;
+  margin-top: clamp(36px, 5vw, 64px);
+  height: clamp(280px, 34vw, 400px);
+  perspective: 1600px;
+  perspective-origin: 50% 50%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.o-cyl.is-dragging { cursor: grabbing; }
+
+.o-cyl__stage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.o-cyl__card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(150px, 15vw, 196px);
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transform:
+    translate(-50%, -50%)
+    rotateY(calc((var(--i) - ((var(--cyl-count) - 1) / 2)) * var(--cyl-step) + var(--cyl-rot)))
+    translateZ(var(--cyl-radius));
+  opacity: calc(1 - (var(--cyl-depth, 0) * 0.78));
+  z-index: calc(100 - (var(--cyl-depth, 0) * 100));
+}
+.o-cyl__card:focus-visible { outline: 2px solid var(--o-accent); outline-offset: 6px; }
+
+.o-cyl__media {
+  display: block;
+  position: relative;
+  aspect-ratio: 3 / 4;
+  background: var(--o-surface-2);
+  border: 1px solid var(--o-hairline);
+  overflow: hidden;
+  box-shadow: var(--o-shadow-sm);
+  transition: border-color 220ms var(--o-ease, ease), box-shadow 220ms var(--o-ease, ease);
+}
+.o-cyl__card.is-active .o-cyl__media {
+  border-color: var(--o-hairline-3);
+  box-shadow: var(--o-shadow-lg);
+}
+
+.o-cyl__img,
+.o-cyl__media .stu-slot {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.o-cyl__media .stu-slot { display: flex; }
+
+/* ---- shared caption: one instance, updated by JS to the active card ---- */
+.o-cyl__caption {
+  margin-top: clamp(20px, 3vw, 32px);
+  min-height: 70px;
+}
+.o-cyl__name {
+  display: block;
+  font-size: var(--o-t-sm);
+  font-weight: 500;
+  color: var(--o-ink);
+  line-height: 1.3;
+}
+.o-cyl__price {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--o-font-display);
+  font-size: var(--o-t-sm);
+  font-weight: 600;
+  color: var(--o-accent);
+}
+.o-cyl__shop {
+  display: inline-flex;
+  margin-top: 14px;
+  padding: 9px 20px;
+}
+
+.o-cyl__hint {
+  margin-top: 10px;
+  text-align: center;
+  font-size: var(--o-t-xs);
+  color: var(--o-ink-3);
+  opacity: 1;
+  transition: opacity 400ms var(--o-ease, ease);
+}
+.o-cyl.has-interacted ~ .o-cyl__hint { opacity: 0; }
+
+@media (max-width: 760px) {
+  .o-cyl {
+    height: clamp(260px, 62vw, 340px);
+    perspective: 1300px;
+    --cyl-radius: clamp(140px, 24vw, 200px);
+  }
+  .o-cyl__card { width: clamp(108px, 28vw, 148px); }
+}
+
+/* Rotation still responds instantly to a direct interaction (wheel/drag/
+   click) under reduced motion - only the automatic, timer-driven loop is
+   skipped, and that happens in JS (assets/optiq-cylinder.js), since a CSS
+   rule can never stop a requestAnimationFrame loop. This block only removes
+   the one declared CSS transition that could otherwise feel like motion. */
+@media (prefers-reduced-motion: reduce) {
+  .o-cyl__media { transition-duration: 1ms; }
+}

@@ -1,0 +1,230 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "studio-hero",
+      "blocks": {
+        "s1": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/hf_20260807_032922_b8902637-8c24-4a47-8c13-39b2ad594145.png",
+            "image_mobile": "shopify://shop_images/hf_20260811_233031_fdf9a3f9-7d1b-4ef6-9013-21acb3528fa1.png"
+          }
+        },
+        "s2": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/hf_20260810_051812_b4b31f05-54af-40a6-b2b9-980d76d76771.png",
+            "image_mobile": "shopify://shop_images/hf_20260811_233259_191f850c-fa56-4ae1-988e-3c4a9f9981bd.png"
+          }
+        },
+        "s3": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/hf_20260810_052110_1adb636b-a4cb-4366-a593-fa37701c602b.png",
+            "image_mobile": "shopify://shop_images/hf_20260811_234017_19e3dbd6-e08e-443c-a95b-d5bfac67c023.png"
+          }
+        },
+        "s4": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/hf_20260809_191808_d7032847-de25-498e-a132-a2ed7ceedbde.png",
+            "image_mobile": "shopify://shop_images/hf_20260811_234319_60fe0384-d2b8-46d0-9f13-fbd982cf4273.png"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ],
+      "settings": {
+        "interval": 6,
+        "show_arrows": true,
+        "height": "large",
+        "show_veil": true,
+        "eyebrow": "NFC review cards for local businesses",
+        "heading": "One Tap. More Reviews.",
+        "subheading": "Customers tap their phone on the card and your Google review page opens instantly. No app. No QR code. No monthly fee.",
+        "cta_label": "Shop Now",
+        "cta_link": "#signature"
+      }
+    },
+    "cylinder": {
+      "type": "optiq-cylinder-carousel",
+      "blocks": {
+        "c1": { "type": "card_photo", "settings": { "product": "google-review-nfc-card" } },
+        "c2": { "type": "card_photo", "settings": { "product": "bulk-review-cards" } },
+        "c3": { "type": "card_photo", "settings": { "product": "bulk-restaurant-pack" } },
+        "c4": { "type": "card_photo", "settings": { "product": "optiq-signature", "finish": "Gold" } },
+        "c5": { "type": "card_photo", "settings": { "product": "optiq-signature", "finish": "Matte Black" } },
+        "c6": { "type": "card_photo", "settings": { "product": "optiq-signature", "finish": "Brushed Silver" } },
+        "c7": { "type": "card_photo", "settings": { "product": "laser-engraved-signature-card", "finish": "Black Anodized Stainless Steel" } },
+        "c8": { "type": "card_photo", "settings": { "product": "laser-engraved-signature-card", "finish": "White Anodized Steel" } },
+        "c9": { "type": "card_photo", "settings": { "product": "laser-engraved-signature-card", "finish": "Anodized Premium Brass" } },
+        "c10": { "type": "card_photo", "settings": { "product": "laser-engraved-signature-card", "finish": "Gold-Plated Stainless Steel" } }
+      },
+      "block_order": ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "c10"],
+      "settings": {
+        "eyebrow": "The full line-up",
+        "heading": "Every card, one tap",
+        "subheading": "Ten finishes, sorted by price. Click a card to see it up close."
+      }
+    },
+    "marquee": {
+      "type": "studio-marquee",
+      "blocks": {
+        "m1": {
+          "type": "item",
+          "settings": {
+            "text": "Programmed with your review link"
+          }
+        },
+        "m2": {
+          "type": "item",
+          "settings": {
+            "text": "No app to download"
+          }
+        },
+        "m3": {
+          "type": "item",
+          "settings": {
+            "text": "Works with iPhone & Android"
+          }
+        },
+        "m4": {
+          "type": "item",
+          "settings": {
+            "text": "One-time purchase"
+          }
+        },
+        "m5": {
+          "type": "item",
+          "settings": {
+            "text": "Tap-tested before it ships"
+          }
+        },
+        "m6": {
+          "type": "item",
+          "settings": {
+            "text": "Google or Yelp, your choice"
+          }
+        }
+      },
+      "block_order": [
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "m5",
+        "m6"
+      ],
+      "settings": {
+        "duration": 44
+      }
+    },
+    "signature": {
+      "type": "studio-collection",
+      "blocks": {
+        "g1": {
+          "type": "product",
+          "settings": {
+            "product": "optiq-signature",
+            "image": "shopify://shop_images/hf_20260809_191808_46f7dcda-4f86-45f5-b0e4-96c9812eab25.png",
+            "title_override": "Signature Metal Card",
+            "tag": "Metal",
+            "fallback_link": ""
+          }
+        },
+        "g2": {
+          "type": "product",
+          "settings": {
+            "product": "",
+            "image": "shopify://shop_images/hf_20260811_233259_191f850c-fa56-4ae1-988e-3c4a9f9981bd.png",
+            "title_override": "Tap Ring",
+            "tag": "Coming soon",
+            "fallback_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "g1",
+        "g2"
+      ],
+      "settings": {
+        "eyebrow": "Engineered for permanence",
+        "heading": "Optiq Signature",
+        "subheading": "Metal construction, designed to last. A card that reflects your business - durable, intentional, unforgettable.",
+        "tier": "premium",
+        "columns": 2,
+        "anchor": "signature",
+        "cta_label": "Shop Signature Cards",
+        "cta_link": "/products/optiq-signature"
+      }
+    },
+    "collection": {
+      "type": "studio-collection",
+      "blocks": {
+        "p1": {
+          "type": "product",
+          "settings": {
+            "product": "google-review-nfc-card",
+            "title_override": "Main Counter Card",
+            "tag": "Bestseller",
+            "fallback_link": ""
+          }
+        },
+        "p2": {
+          "type": "product",
+          "settings": {
+            "product": "bulk-review-cards",
+            "title_override": "Mini Bulk Cards",
+            "tag": "",
+            "fallback_link": ""
+          }
+        },
+        "p3": {
+          "type": "product",
+          "settings": {
+            "product": "google-review-nfc-wristband",
+            "image": "shopify://shop_images/hf_20260811_233031_fdf9a3f9-7d1b-4ef6-9013-21acb3528fa1.png",
+            "title_override": "Review Wristband",
+            "tag": "New",
+            "fallback_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "The Collection",
+        "subheading": "Durable plastic cards with the same NFC power as our metal line. Great for testing the waters or building your review network cost-effectively.",
+        "tier": "standard",
+        "columns": 3,
+        "anchor": "collection",
+        "cta_label": "Shop The Collection",
+        "cta_link": "/products/google-review-nfc-card"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "cylinder",
+    "marquee",
+    "signature",
+    "collection"
+  ]
+}

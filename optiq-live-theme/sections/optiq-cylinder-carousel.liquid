@@ -1,0 +1,323 @@
+{%- comment -%}
+  OPTIQ cylinder carousel - the signature homepage feature.
+
+  10 fixed entries (3 single-SKU card products + 3 Signature PVC finishes +
+  4 Metal Card finishes), each matched at render time to a "Card photo"
+  block so the merchant can click a blank card directly in the theme editor
+  and pick its photo - same pattern as this engagement's existing
+  fallback-image blocks elsewhere in the theme (product picker + image
+  picker, matched by Liquid, `shopify_attributes` placed on the image
+  container as soon as a block matches - even before a photo is chosen).
+
+  Shopify's theme schema has no "variant" picker setting type (only
+  product/collection/page/article/etc. resource pickers exist), so a block
+  that needs to pin one specific finish of a multi-finish product (the PVC
+  card's 3 finishes, the Metal card's 4) does it with a plain text "Finish"
+  field holding that finish's exact option value - e.g. "Gold" or "Black
+  Anodized Stainless Steel" - rather than relying on block order, which
+  would silently break if a merchant ever drag-reordered the blocks. These
+  10 blocks ship pre-seeded with the correct product + finish already
+  filled in (see templates/index.json), so this is not asking anyone to
+  type anything by hand.
+
+  Sorting: Liquid has no struct sort, so each entry is encoded as
+  "<8-digit price in cents>|<entry key>", accumulated into one comma-joined
+  string, split, sorted (lexicographic sort on a fixed-width zero-padded
+  numeric prefix is a correct ascending numeric sort), then split again and
+  decoded back to the real entry via case/when. This keeps the order
+  correct automatically as real Shopify prices change - nothing here is a
+  hardcoded order.
+
+  Finish price/variant picking: for every finish, the lowest-priced
+  *available* variant of that finish is used - not just the first one -
+  so an out-of-stock cheap tier (e.g. a 1/3-size chip that isn't orderable
+  for a given metal finish) doesn't send shoppers to an unbuyable page.
+{%- endcomment -%}
+
+{%- liquid
+  assign p_counter = all_products['google-review-nfc-card']
+  assign p_bulk = all_products['bulk-review-cards']
+  assign p_restaurant = all_products['bulk-restaurant-pack']
+  assign p_pvc = all_products['optiq-signature']
+  assign p_metal = all_products['laser-engraved-signature-card']
+
+  assign pvc_gold_price = 999999999
+  assign pvc_black_price = 999999999
+  assign pvc_silver_price = 999999999
+  for v in p_pvc.variants
+    if v.available
+      if v.option1 == 'Gold' and v.price < pvc_gold_price
+        assign pvc_gold_price = v.price
+        assign pvc_gold_variant = v
+      endif
+      if v.option1 == 'Matte Black' and v.price < pvc_black_price
+        assign pvc_black_price = v.price
+        assign pvc_black_variant = v
+      endif
+      if v.option1 == 'Brushed Silver' and v.price < pvc_silver_price
+        assign pvc_silver_price = v.price
+        assign pvc_silver_variant = v
+      endif
+    endif
+  endfor
+
+  assign metal_black_price = 999999999
+  assign metal_white_price = 999999999
+  assign metal_brass_price = 999999999
+  assign metal_gold_price = 999999999
+  for v in p_metal.variants
+    if v.available
+      if v.option1 == 'Black Anodized Stainless Steel' and v.price < metal_black_price
+        assign metal_black_price = v.price
+        assign metal_black_variant = v
+      endif
+      if v.option1 == 'White Anodized Steel' and v.price < metal_white_price
+        assign metal_white_price = v.price
+        assign metal_white_variant = v
+      endif
+      if v.option1 == 'Anodized Premium Brass' and v.price < metal_brass_price
+        assign metal_brass_price = v.price
+        assign metal_brass_variant = v
+      endif
+      if v.option1 == 'Gold-Plated Stainless Steel' and v.price < metal_gold_price
+        assign metal_gold_price = v.price
+        assign metal_gold_variant = v
+      endif
+    endif
+  endfor
+
+  assign keys = ''
+
+  assign price_str = p_counter.price_min | prepend: '00000000000' | slice: -8, 8
+  assign keys = keys | append: price_str | append: '|counter,'
+
+  assign price_str = p_bulk.price_min | prepend: '00000000000' | slice: -8, 8
+  assign keys = keys | append: price_str | append: '|bulk,'
+
+  assign price_str = p_restaurant.price_min | prepend: '00000000000' | slice: -8, 8
+  assign keys = keys | append: price_str | append: '|restaurant,'
+
+  if pvc_gold_variant
+    assign price_str = pvc_gold_price | prepend: '00000000000' | slice: -8, 8
+    assign keys = keys | append: price_str | append: '|pvc_gold,'
+  endif
+  if pvc_black_variant
+    assign price_str = pvc_black_price | prepend: '00000000000' | slice: -8, 8
+    assign keys = keys | append: price_str | append: '|pvc_black,'
+  endif
+  if pvc_silver_variant
+    assign price_str = pvc_silver_price | prepend: '00000000000' | slice: -8, 8
+    assign keys = keys | append: price_str | append: '|pvc_silver,'
+  endif
+  if metal_black_variant
+    assign price_str = metal_black_price | prepend: '00000000000' | slice: -8, 8
+    assign keys = keys | append: price_str | append: '|metal_black,'
+  endif
+  if metal_white_variant
+    assign price_str = metal_white_price | prepend: '00000000000' | slice: -8, 8
+    assign keys = keys | append: price_str | append: '|metal_white,'
+  endif
+  if metal_brass_variant
+    assign price_str = metal_brass_price | prepend: '00000000000' | slice: -8, 8
+    assign keys = keys | append: price_str | append: '|metal_brass,'
+  endif
+  if metal_gold_variant
+    assign price_str = metal_gold_price | prepend: '00000000000' | slice: -8, 8
+    assign keys = keys | append: price_str | append: '|metal_gold,'
+  endif
+
+  assign keys = keys | split: ','
+  assign keys = keys | sort
+
+  assign card_blocks = section.blocks | where: 'type', 'card_photo'
+-%}
+
+<section class="o-cyl-section stu-page" data-o-reveal="fade" {{ section.shopify_attributes }}>
+  <div class="stu-wrap">
+    {%- if section.settings.eyebrow != blank -%}
+      <span class="stu-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+    {%- endif -%}
+    {%- if section.settings.heading != blank -%}
+      <h2 class="stu-h2">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+    {%- if section.settings.subheading != blank -%}
+      <p class="stu-body o-cyl-section__sub">{{ section.settings.subheading | escape }}</p>
+    {%- endif -%}
+  </div>
+
+  <div class="o-cyl" data-o-cyl style="--cyl-count: {{ keys.size }};">
+    <div class="o-cyl__stage" data-o-cyl-stage>
+      {%- assign i = -1 -%}
+      {%- for entry in keys -%}
+        {%- assign i = i | plus: 1 -%}
+        {%- assign parts = entry | split: '|' -%}
+        {%- assign entry_key = parts[1] -%}
+
+        {%- liquid
+          assign target_product = blank
+          assign target_variant = blank
+          assign target_finish = blank
+          assign card_title = blank
+          assign card_price = blank
+          case entry_key
+            when 'counter'
+              assign target_product = p_counter
+              assign card_title = p_counter.title
+              assign card_price = p_counter.price_min
+            when 'bulk'
+              assign target_product = p_bulk
+              assign card_title = p_bulk.title
+              assign card_price = p_bulk.price_min
+            when 'restaurant'
+              assign target_product = p_restaurant
+              assign card_title = p_restaurant.title
+              assign card_price = p_restaurant.price_min
+            when 'pvc_gold'
+              assign target_product = p_pvc
+              assign target_variant = pvc_gold_variant
+              assign target_finish = 'Gold'
+              assign card_title = p_pvc.title | append: ' - Gold'
+              assign card_price = pvc_gold_price
+            when 'pvc_black'
+              assign target_product = p_pvc
+              assign target_variant = pvc_black_variant
+              assign target_finish = 'Matte Black'
+              assign card_title = p_pvc.title | append: ' - Matte Black'
+              assign card_price = pvc_black_price
+            when 'pvc_silver'
+              assign target_product = p_pvc
+              assign target_variant = pvc_silver_variant
+              assign target_finish = 'Brushed Silver'
+              assign card_title = p_pvc.title | append: ' - Brushed Silver'
+              assign card_price = pvc_silver_price
+            when 'metal_black'
+              assign target_product = p_metal
+              assign target_variant = metal_black_variant
+              assign target_finish = 'Black Anodized Stainless Steel'
+              assign card_title = p_metal.title | append: ' - Black Anodized'
+              assign card_price = metal_black_price
+            when 'metal_white'
+              assign target_product = p_metal
+              assign target_variant = metal_white_variant
+              assign target_finish = 'White Anodized Steel'
+              assign card_title = p_metal.title | append: ' - White Anodized'
+              assign card_price = metal_white_price
+            when 'metal_brass'
+              assign target_product = p_metal
+              assign target_variant = metal_brass_variant
+              assign target_finish = 'Anodized Premium Brass'
+              assign card_title = p_metal.title | append: ' - Anodized Premium Brass'
+              assign card_price = metal_brass_price
+            when 'metal_gold'
+              assign target_product = p_metal
+              assign target_variant = metal_gold_variant
+              assign target_finish = 'Gold-Plated Stainless Steel'
+              assign card_title = p_metal.title | append: ' - Gold-Plated'
+              assign card_price = metal_gold_price
+          endcase
+
+          assign card_url = target_product.url
+          if target_variant
+            assign card_url = target_variant.url
+          endif
+
+          assign matched_block = blank
+          for b in card_blocks
+            if b.settings.product.id == target_product.id
+              if target_finish != blank
+                if b.settings.finish == target_finish
+                  assign matched_block = b
+                endif
+              else
+                if b.settings.finish == blank
+                  assign matched_block = b
+                endif
+              endif
+            endif
+          endfor
+        -%}
+
+        <button
+          type="button"
+          class="o-cyl__card{% if forloop.first %} is-active{% endif %}"
+          data-o-cyl-card
+          data-index="{{ i }}"
+          data-name="{{ card_title | escape }}"
+          data-price="{{ card_price | money | escape }}"
+          data-url="{{ card_url | escape }}"
+          style="--i: {{ i }};"
+          aria-label="{{ card_title | escape }}"
+        >
+          <span class="o-cyl__media" {{ matched_block.shopify_attributes }}>
+            {%- if matched_block.settings.image != blank -%}
+              {{ matched_block.settings.image
+                 | image_url: width: 900
+                 | image_tag:
+                     loading: 'lazy',
+                     sizes: '(max-width: 760px) 46vw, 220px',
+                     widths: '260, 420, 600, 900',
+                     alt: card_title,
+                     class: 'o-cyl__img' }}
+            {%- else -%}
+              {% render 'stu-slot', label: card_title %}
+            {%- endif -%}
+          </span>
+        </button>
+      {%- endfor -%}
+    </div>
+  </div>
+
+  <div class="o-cyl__caption" data-o-cyl-caption>
+    <span class="o-cyl__name" data-o-cyl-name></span>
+    <span class="o-cyl__price" data-o-cyl-price></span>
+    <a class="o-cyl__shop stu-btn stu-btn--solid" data-o-cyl-shop href="#">Shop now</a>
+  </div>
+  <div class="o-cyl__hint" data-o-cyl-hint aria-hidden="true">Scroll, drag, or click a card</div>
+</section>
+
+{{ 'optiq-cylinder.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'optiq-cylinder.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Cylinder carousel",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "The full line-up" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Every card, one tap" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Ten finishes, sorted by price. Click a card to see it up close." }
+  ],
+  "blocks": [
+    {
+      "type": "card_photo",
+      "name": "Card photo",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        {
+          "type": "text",
+          "id": "finish",
+          "label": "Finish (only for Signature PVC or the Metal Card)",
+          "info": "Must exactly match that product's Finish option value, e.g. Gold, Matte Black, Brushed Silver, Black Anodized Stainless Steel, White Anodized Steel, Anodized Premium Brass, Gold-Plated Stainless Steel. Leave blank for Main Counter Card, Bulk Square Handout Cards, or Bulk Restaurant Pack."
+        },
+        { "type": "image_picker", "id": "image", "label": "Photo" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cylinder carousel",
+      "blocks": [
+        { "type": "card_photo" },
+        { "type": "card_photo" },
+        { "type": "card_photo" },
+        { "type": "card_photo" },
+        { "type": "card_photo" },
+        { "type": "card_photo" },
+        { "type": "card_photo" },
+        { "type": "card_photo" },
+        { "type": "card_photo" },
+        { "type": "card_photo" }
+      ]
+    }
+  ]
+}
+{% endschema %}
