@@ -251,13 +251,14 @@
           <span class="o-cyl__media" {{ matched_block.shopify_attributes }}>
             {%- if matched_block.settings.image != blank -%}
               {{ matched_block.settings.image
-                 | image_url: width: 900
+                 | image_url: width: 1280
                  | image_tag:
                      loading: 'lazy',
-                     sizes: '(max-width: 760px) 46vw, 220px',
-                     widths: '260, 420, 600, 900',
+                     sizes: '(max-width: 760px) 70vw, 460px',
+                     widths: '480, 720, 960, 1280',
                      alt: card_title,
-                     class: 'o-cyl__img' }}
+                     class: 'o-cyl__img',
+                     draggable: 'false' }}
             {%- else -%}
               {% render 'stu-slot', label: card_title %}
             {%- endif -%}

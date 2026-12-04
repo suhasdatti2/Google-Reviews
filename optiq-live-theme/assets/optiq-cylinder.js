@@ -5,6 +5,12 @@
    drag and the click-to-select snap all just push that one number around -
    nothing here animates a CSS custom property directly.
 
+   The cards sit on a full ring: card i is i * (360 / count) degrees round,
+   so at rest the first card faces front and the ring never has an empty
+   gap swinging past. Scrolling down (or drifting forward) moves the ring
+   left, so the next card in the list arrives from the right - the same way
+   a horizontal scroller behaves.
+
    Wheel: while the cursor is over the carousel the wheel belongs to it and
    to nothing else - the page never scrolls underneath. The theme runs Lenis
    smooth-scroll (assets/optiq-scroll.js), which listens on window and would
@@ -47,8 +53,9 @@
     var priceEl = section && section.querySelector('[data-o-cyl-price]');
     var shopEl = section && section.querySelector('[data-o-cyl-shop]');
 
-    var step = parseFloat(getComputedStyle(root).getPropertyValue('--cyl-step')) || 26;
     var count = cards.length;
+    var step = 360 / count;
+    root.style.setProperty('--cyl-step', step + 'deg');
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     var rot = 0;
@@ -80,12 +87,12 @@
       var nearestIndex = 0;
       var nearestAbs = Infinity;
 
-      var centerOffset = (count - 1) / 2;
       cards.forEach(function (card, i) {
-        var angle = normalizeAngle(((i - centerOffset) * step) + rot);
+        var angle = normalizeAngle((i * step) + rot);
         var absAngle = Math.abs(angle);
         var depth = Math.min(1, absAngle / 110);
         card.style.setProperty('--cyl-depth', depth.toFixed(3));
+        card.style.setProperty('--cyl-op', (1 - Math.pow(Math.min(1, absAngle / 95), 2.2)).toFixed(3));
         if (absAngle < nearestAbs) {
           nearestAbs = absAngle;
           nearestIndex = i;
@@ -132,7 +139,7 @@
       } else {
         velocity = 0;
         if (!autoPaused && !reduceMotion && dt > 0) {
-          setRot(rot + (AUTO_DEG_PER_SEC * dt));
+          setRot(rot - (AUTO_DEG_PER_SEC * dt));
         }
       }
       window.requestAnimationFrame(tick);
@@ -153,20 +160,28 @@
       pauseAuto();
 
       if (reduceMotion) {
-        setRot(rot + raw * 0.12);
+        setRot(rot - raw * 0.12);
         return;
       }
-      velocity += raw * WHEEL_IMPULSE;
+      velocity -= raw * WHEEL_IMPULSE;
       velocity = Math.max(-WHEEL_MAX_VELOCITY, Math.min(WHEEL_MAX_VELOCITY, velocity));
     }, { passive: false });
+
+    /* Never let the browser start its own drag-and-drop of a photo or link
+       inside the ring - it would cancel the pointer drag below. */
+    root.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
     /* ---- drag (mouse + touch + pen, unified via Pointer Events) ---- */
     var dragging = false;
     var dragStartX = 0;
     var dragStartRot = 0;
     var dragMoved = 0;
+    var downCard = null;      // the card the pointer went down on, if any
+    var lastSelectAt = 0;
 
     root.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) { return; }
+      downCard = e.target && e.target.closest ? e.target.closest('[data-o-cyl-card]') : null;
       dragging = true;
       dragMoved = 0;
       dragStartX = e.clientX;
@@ -186,31 +201,46 @@
       pauseAuto();
     });
 
-    function endDrag() {
+    /* ---- select: turn the ring so a chosen card comes to the front ---- */
+    function selectCard(i) {
+      var current = normalizeAngle((i * step) + rot);
+      snapFrom = rot;
+      snapTo = rot - current;
+      snapStart = performance.now();
+      snapping = true;
+      velocity = 0;
+      markInteracted();
+
+      cards.forEach(function (c, ci) { c.classList.toggle('is-active', ci === i); });
+      setCaption(i);
+    }
+
+    function endDrag(e) {
       if (!dragging) { return; }
       dragging = false;
       root.classList.remove('is-dragging');
       pauseAuto();
+
+      /* A press that barely moved is a click. The pointer is captured by the
+         root while it is down, so the browser delivers the click to the root
+         and the cards never hear it - the tap has to be recognised here, from
+         the card the pointer went down on. A drag release is never a tap. */
+      var tapped = (e && e.type === 'pointerup' && downCard && dragMoved <= 6) ? downCard : null;
+      downCard = null;
+      if (tapped) {
+        lastSelectAt = Date.now();
+        selectCard(cards.indexOf(tapped));
+      }
     }
     root.addEventListener('pointerup', endDrag);
     root.addEventListener('pointercancel', endDrag);
 
-    /* ---- click-to-select: only when the pointer barely moved, so a drag
-       release is never mistaken for a card click ---- */
+    /* Keyboard: Enter / Space on a focused card fires a click with no pointer
+       involved (detail 0). Pointer clicks are handled above. */
     cards.forEach(function (card, i) {
-      card.addEventListener('click', function () {
-        if (dragMoved > 6) { return; }
-
-        var current = normalizeAngle(((i - (count - 1) / 2) * step) + rot);
-        snapFrom = rot;
-        snapTo = rot - current;
-        snapStart = performance.now();
-        snapping = true;
-        velocity = 0;
-        markInteracted();
-
-        cards.forEach(function (c, ci) { c.classList.toggle('is-active', ci === i); });
-        setCaption(i);
+      card.addEventListener('click', function (e) {
+        if (e.detail !== 0 || Date.now() - lastSelectAt < 400) { return; }
+        selectCard(i);
       });
     });
 

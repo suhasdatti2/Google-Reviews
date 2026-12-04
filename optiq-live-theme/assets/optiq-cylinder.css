@@ -1,12 +1,18 @@
 /* ==========================================================================
    OPTIQ - cylinder carousel (sections/optiq-cylinder-carousel.liquid)
 
-   A gently curved cylinder, not a full 360deg drum: 10 cards span roughly
-   260deg of arc (--cyl-step * 10 cards), so the carousel always reads as a
-   shallow curve with a clear front, never a wraparound wheel. The curve
-   comes entirely from 3D positioning (rotateY + translateZ) - card photos
-   are never stretched or cropped to fake it; every photo sits in a fixed
-   3:4 box with object-fit: contain.
+   A cylinder of landscape cards. Each card is a real credit-card shape
+   (85.6 x 54mm, 1.586:1) lying on its side, and the 10 cards are spaced
+   360deg / 10 = 36deg apart, so they close into a full ring: spinning the
+   wheel (or just letting it drift) loops forever with no empty gap coming
+   round. The curve comes entirely from 3D positioning (rotateY +
+   translateZ) - card photos are never stretched or cropped to fake it;
+   every photo sits in a fixed 1.586:1 box with object-fit: contain, so a
+   photo cut to card shape fills its card and any other shape is padded
+   rather than distorted.
+
+   One variable, --cyl-w (card width), drives the ring radius and the
+   container height, so the proportions hold at every screen size.
 
    Each card is the photo only. Name/price/"Shop now" live in one shared
    caption below the stage, updated by JS to whichever card is currently
@@ -29,6 +35,10 @@
      cards are mostly black - they need a white stage to read against. */
   background: #ffffff;
   text-align: center;
+  /* The ring is wider than a phone screen; clip sideways only so nothing
+     adds a horizontal scrollbar, while the cards' shadows can still fall
+     below the stage. */
+  overflow-x: clip;
 }
 
 .o-cyl-section .stu-eyebrow,
@@ -41,44 +51,52 @@
 }
 
 .o-cyl {
-  --cyl-step: 26deg;
-  --cyl-radius: clamp(220px, 30vw, 440px);
+  --cyl-w: clamp(200px, 20vw, 300px);       /* one card's width */
+  --cyl-step: calc(360deg / var(--cyl-count, 10)); /* a full ring, whatever the count */
+  --cyl-radius: calc(var(--cyl-w) * 1.85);  /* wide enough that neighbours never touch */
   --cyl-rot: 0deg;
 
   position: relative;
   margin-top: clamp(36px, 5vw, 64px);
-  height: clamp(280px, 34vw, 400px);
-  perspective: 1600px;
-  perspective-origin: 50% 50%;
+  height: calc(var(--cyl-w) * 1.25);
   touch-action: pan-y;
   overscroll-behavior: contain;
   cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .o-cyl.is-dragging { cursor: grabbing; }
 
+/* Perspective lives on the stage, and the stage is deliberately flat (no
+   preserve-3d): each card projects through its own transform and is layered
+   by z-index (nearest the front on top). The picture is the same as a shared
+   3D scene, but a shared scene made the browser slice every soft shadow at a
+   hard vertical edge, and this does not. */
 .o-cyl__stage {
   position: absolute;
   inset: 0;
-  transform-style: preserve-3d;
+  perspective: 1800px;
+  perspective-origin: 50% 50%;
 }
 
 .o-cyl__card {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: clamp(150px, 15vw, 196px);
+  width: var(--cyl-w);
   padding: 0;
   margin: 0;
   background: none;
   border: 0;
   cursor: pointer;
-  transform-style: preserve-3d;
   backface-visibility: hidden;
   transform:
     translate(-50%, -50%)
-    rotateY(calc((var(--i) - ((var(--cyl-count) - 1) / 2)) * var(--cyl-step) + var(--cyl-rot)))
+    rotateY(calc(var(--i) * var(--cyl-step) + var(--cyl-rot)))
     translateZ(var(--cyl-radius));
-  opacity: calc(1 - (var(--cyl-depth, 0) * 0.78));
+  /* --cyl-op is written by the script: solid across the front, then easing
+     out as a card turns away, so nothing is cut off with a hard edge. */
+  opacity: var(--cyl-op, 1);
   z-index: calc(100 - (var(--cyl-depth, 0) * 100));
 }
 .o-cyl__card:focus-visible { outline: 2px solid #101010; outline-offset: 6px; }
@@ -86,9 +104,9 @@
 .o-cyl__media {
   display: block;
   position: relative;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1.586 / 1;
   background: #f4f3ef;
-  border-radius: 20px;
+  border-radius: clamp(12px, 1.15vw, 18px);
   overflow: hidden;
   box-shadow: 0 0 0 1px rgba(16, 16, 16, 0.06), 0 18px 36px -22px rgba(16, 16, 16, 0.28);
   transition: box-shadow 700ms cubic-bezier(0.32, 0.72, 0, 1);
@@ -104,6 +122,15 @@
   object-fit: contain;
 }
 .o-cyl__media .stu-slot { display: flex; }
+
+/* A photo is part of its card, never something to pick up on its own.
+   Without this, pressing on a photo starts the browser's native image drag,
+   which cancels the carousel's own drag the moment the pointer moves. */
+.o-cyl__img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
 
 /* ---- shared caption: one instance, updated by JS to the active card ---- */
 .o-cyl__caption {
@@ -141,13 +168,12 @@
 }
 .o-cyl.has-interacted ~ .o-cyl__hint { opacity: 0; }
 
+/* Phones: a bigger share of the screen per card, so the front card reads
+   clearly and its neighbours peek in from either side. Radius and height
+   still follow --cyl-w, so nothing else needs retuning. */
 @media (max-width: 760px) {
-  .o-cyl {
-    height: clamp(260px, 62vw, 340px);
-    perspective: 1300px;
-    --cyl-radius: clamp(140px, 24vw, 200px);
-  }
-  .o-cyl__card { width: clamp(108px, 28vw, 148px); }
+  .o-cyl { --cyl-w: clamp(150px, 46vw, 240px); }
+  .o-cyl__stage { perspective: 1400px; }
 }
 
 /* Rotation still responds instantly to a direct interaction (wheel/drag/
