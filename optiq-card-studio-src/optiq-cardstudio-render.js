@@ -56,14 +56,49 @@
   }
 
   /* ---------- surface textures (generated once, deterministic) ---------- */
+
+  /* Separable box blur of a Float32 field with running sums. Wraps at the edges. */
+  function blurField(src, W, H, rx, ry) {
+    var tmp = new Float32Array(W * H), out = new Float32Array(W * H), px, py, k, acc;
+    for (py = 0; py < H; py++) {
+      acc = 0;
+      for (k = -rx; k <= rx; k++) { acc += src[py * W + ((k + W) % W)]; }
+      for (px = 0; px < W; px++) {
+        tmp[py * W + px] = acc / (2 * rx + 1);
+        acc += src[py * W + ((px + rx + 1) % W)] - src[py * W + ((px - rx + W) % W)];
+      }
+    }
+    for (px = 0; px < W; px++) {
+      acc = 0;
+      for (k = -ry; k <= ry; k++) { acc += tmp[((k + H) % H) * W + px]; }
+      for (py = 0; py < H; py++) {
+        out[py * W + px] = acc / (2 * ry + 1);
+        acc += tmp[((py + ry + 1) % H) * W + px] - tmp[((py - ry + H) % H) * W + px];
+      }
+    }
+    return out;
+  }
+
   function texture(kind) {
     if (tex[kind]) { return tex[kind]; }
     var W = 1024, H = 646, c = mk(W, H), x = c.getContext('2d');
     var img = x.createImageData(W, H), d = img.data;
-    var rnd = prng(kind === 'brush' ? 7 : kind === 'bead' ? 11 : 3);
+    var rnd = prng(kind === 'brush' ? 7 : kind === 'bead' ? 11 : kind === 'fine' ? 5 : 3);
     var px, py, i, v;
     function clamp(n) { return n < 0 ? 0 : n > 255 ? 255 : n; }
-    if (kind === 'brush') {
+    if (kind === 'fine') {
+      /* Fine micro-grain, like the brushed gold card: band-passed noise turned
+         into thin contour lines. Reads as a surface, not as streaks or blobs. */
+      var N = new Float32Array(W * H), E = new Float32Array(W * H), j, s2 = 0;
+      for (j = 0; j < N.length; j++) { N[j] = rnd() - 0.5; }
+      var fa = blurField(N, W, H, 1, 1), fb = blurField(N, W, H, 3, 2);
+      for (j = 0; j < E.length; j++) { E[j] = fa[j] - fb[j]; s2 += E[j] * E[j]; }
+      var sd = Math.sqrt(s2 / E.length) || 1;
+      for (j = 0; j < E.length; j++) {
+        v = clamp(128 + (Math.exp(-3 * (E[j] / sd) * (E[j] / sd)) - 0.38) * 170 + (rnd() - 0.5) * 14);
+        d[j * 4] = d[j * 4 + 1] = d[j * 4 + 2] = v; d[j * 4 + 3] = 255;
+      }
+    } else if (kind === 'brush') {
       var slow = 0;
       for (py = 0; py < H; py++) {
         slow = slow * 0.9 + (rnd() - 0.5) * 16;

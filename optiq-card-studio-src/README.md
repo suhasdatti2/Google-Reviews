@@ -33,6 +33,10 @@ The cards are calibrated against photos of the real OPTIQ Signature cards
   the default card (Matte Black with silver engraving) shows no glare streak. The
   light falls off from the top-left corner the way the photographed cards do.
   `brushed`, `bead` and `mirror` add progressively more highlight.
+- **Brushed is a fine micro-grain**, not long streaks: the `fine` texture is thin
+  contour lines from band-passed noise, with its strength (`ta`) matched to the
+  brushed gold photo. The streaky `brush` texture is kept for the bare metal
+  inside the engraving, where the real cards show fine striations.
 - **Engraving metal** (`INKS`: silver, gold) is what the laser exposes. Ink on a pale
   body uses the darker `deep` stops so it stays readable on Pearl White and
   Champagne.

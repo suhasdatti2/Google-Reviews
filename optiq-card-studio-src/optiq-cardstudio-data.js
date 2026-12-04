@@ -37,7 +37,7 @@
      Matte is soft-touch: no streak, almost no sheen. */
   D.FINISHES = [
     { id: 'matte',   name: 'Matte',         note: 'Soft-touch, zero glare',    tex: 'grain', ta: 0.18, hi: 0.01, lo: 0.0,  gl: 0.10, sw: 0,    sh: 0.40 },
-    { id: 'brushed', name: 'Brushed',       note: 'Fine directional grain',    tex: 'brush', ta: 0.42, hi: 0.06, lo: 0.06, gl: 0.50, sw: 0.45, sh: 0.60 },
+    { id: 'brushed', name: 'Brushed',       note: 'Fine micro-grain',          tex: 'fine',  ta: 0.285, hi: 0.06, lo: 0.06, gl: 0.50, sw: 0.45, sh: 0.60 },
     { id: 'bead',    name: 'Bead-Blasted',  note: 'Even, sparkling texture',   tex: 'bead',  ta: 0.56, hi: 0.04, lo: 0.06, gl: 0.30, sw: 0.20, sh: 0.60 },
     { id: 'mirror',  name: 'Mirror Polish', note: 'Chrome-bright reflections', tex: null,    ta: 0,    hi: 0.00, lo: 0.14, gl: 1,    sw: 1,    sh: 0.85, env: true }
   ];
