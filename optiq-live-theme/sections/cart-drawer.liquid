@@ -1,0 +1,161 @@
+{%- comment -%}
+  Cart drawer.
+  Rendered once from layout/theme.liquid and repainted by optiq-cart.js
+  through the Section Rendering API, so the subtotal is always the value
+  Shopify calculated rather than one recomputed in the browser.
+{%- endcomment -%}
+
+<div
+  class="o-drawer o-drawer--right"
+  data-o-drawer="cart"
+  role="dialog"
+  aria-modal="true"
+  aria-label="{{ 'cart.title' | t }}"
+  aria-hidden="true"
+  tabindex="-1"
+  data-o-drawer-focus
+>
+  <div class="o-drawer__head">
+    <h2 class="o-drawer__title">{{ 'cart.title' | t }}</h2>
+    <button type="button" class="o-icon-btn" data-o-drawer-close
+            aria-label="{{ 'accessibility.close_cart' | t }}">
+      {% render 'icon', name: 'close' %}
+    </button>
+  </div>
+
+  {%- comment -%} Everything inside this wrapper is replaced on update. {%- endcomment -%}
+  <div data-o-cart-content style="display:contents">
+    <span hidden data-o-cart-count-source="{{ cart.item_count }}"></span>
+
+    {%- if cart.item_count == 0 -%}
+      <div class="o-drawer__body">
+        <div class="o-cart-empty">
+          {% render 'icon', name: 'bag', size: 40 %}
+          <div class="o-stack o-stack--sm">
+            <p class="o-h3">{{ 'cart.empty' | t }}</p>
+            <p class="o-body o-sm">{{ 'cart.empty_message' | t }}</p>
+          </div>
+          <a href="{{ routes.all_products_collection_url }}" class="o-btn o-btn--primary" data-o-drawer-close>
+            {{ 'cart.continue_shopping' | t }}
+          </a>
+        </div>
+      </div>
+
+    {%- else -%}
+      <div class="o-drawer__body">
+        <ul class="o-cart-lines">
+          {%- for line in cart.items -%}
+            <li class="o-cart-line" data-o-cart-line>
+              <a class="o-cart-line__media" href="{{ line.url }}" tabindex="-1" aria-hidden="true">
+                {%- if line.image -%}
+                  <img
+                    src="{{ line.image | image_url: width: 160 }}"
+                    alt=""
+                    width="160"
+                    height="160"
+                    loading="lazy"
+                  >
+                {%- endif -%}
+              </a>
+
+              <div class="o-cart-line__info">
+                <a class="o-cart-line__title" href="{{ line.url }}">{{ line.product.title | escape }}</a>
+
+                {%- if line.product.has_only_default_variant == false or line.properties.size > 0 -%}
+                  <div class="o-cart-line__meta">
+                    {%- unless line.product.has_only_default_variant -%}
+                      <span>{{ line.variant.title | escape }}</span>
+                    {%- endunless -%}
+                    {%- comment -%} Properties starting with an underscore are hidden: the Card Studio stores its design data there. {%- endcomment -%}
+                    {%- for property in line.properties -%}
+                      {%- assign first_char = property.first | slice: 0 -%}
+                      {%- if property.last != blank and first_char != '_' -%}
+                        <span>{{ property.first | escape }}: {{ property.last | escape }}</span>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+
+                {%- if line.selling_plan_allocation -%}
+                  <div class="o-cart-line__meta">
+                    <span>{{ line.selling_plan_allocation.selling_plan.name | escape }}</span>
+                  </div>
+                {%- endif -%}
+
+                <div class="o-cart-line__row">
+                  <div class="o-qty" data-o-qty>
+                    <button type="button" class="o-qty__btn" data-o-qty-step="-1"
+                            aria-label="{{ 'accessibility.decrease_quantity' | t }}">
+                      {% render 'icon', name: 'minus', size: 15 %}
+                    </button>
+                    <input
+                      class="o-qty__input"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      value="{{ line.quantity }}"
+                      data-o-cart-qty="{{ line.key }}"
+                      aria-label="{{ 'cart.quantity' | t }}"
+                    >
+                    <button type="button" class="o-qty__btn" data-o-qty-step="1"
+                            aria-label="{{ 'accessibility.increase_quantity' | t }}">
+                      {% render 'icon', name: 'plus', size: 15 %}
+                    </button>
+                  </div>
+
+                  <div class="o-cart-line__price o-num">
+                    {%- if line.original_line_price > line.final_line_price -%}
+                      <s class="o-cart-line__strike">{{ line.original_line_price | money }}</s>
+                    {%- endif -%}
+                    {{ line.final_line_price | money }}
+                  </div>
+                </div>
+
+                <button type="button" class="o-cart-line__remove" data-o-cart-remove="{{ line.key }}">
+                  {{ 'cart.remove' | t }}
+                </button>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+
+      <div class="o-drawer__foot">
+        <div class="o-cart-summary">
+          {%- if cart.cart_level_discount_applications.size > 0 -%}
+            {%- for discount in cart.cart_level_discount_applications -%}
+              <div class="o-cart-summary__row o-sm">
+                <span>{{ discount.title | escape }}</span>
+                <span>&minus;{{ discount.total_allocated_amount | money }}</span>
+              </div>
+            {%- endfor -%}
+          {%- endif -%}
+
+          <div class="o-cart-summary__row">
+            <span class="o-sm o-muted">{{ 'cart.subtotal' | t }}</span>
+            <span class="o-cart-summary__total">{{ cart.total_price | money }}</span>
+          </div>
+
+          <p class="o-cart-summary__note">{{ 'cart.taxes_note' | t }}</p>
+
+          <form action="{{ routes.cart_url }}" method="post">
+            <button type="submit" name="checkout" class="o-btn o-btn--primary o-btn--lg o-btn--full">
+              {{ 'cart.checkout' | t }}
+            </button>
+          </form>
+
+          <a href="{{ routes.cart_url }}" class="o-link" style="justify-self:center">
+            {{ 'cart.view_cart' | t }}
+          </a>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cart drawer",
+  "settings": []
+}
+{% endschema %}

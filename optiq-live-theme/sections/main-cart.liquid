@@ -1,0 +1,184 @@
+<section class="cart-page">
+  <div class="page-width">
+    <h1>Your cart</h1>
+
+    {%- if cart.item_count == 0 -%}
+      <div class="empty-state">
+        <p>Your cart is empty.</p>
+        <a class="btn btn--primary" href="/products/google-review-nfc-card">Get My Review Card</a>
+      </div>
+    {%- else -%}
+      <form action="{{ routes.cart_url }}" method="post" novalidate>
+        {%- for item in cart.items -%}
+          <div class="cart-line">
+            {%- if item.image != blank -%}
+              {{ item.image | image_url: width: 176 | image_tag: class: 'cart-line__img', alt: item.title }}
+            {%- else -%}
+              <div class="cart-line__img"></div>
+            {%- endif -%}
+            <div>
+              <div class="cart-line__title">{{ item.product.title }}{% unless item.variant.title == 'Default Title' %} - {{ item.variant.title }}{% endunless %}</div>
+              {%- if item.properties.size > 0 -%}
+                <div class="cart-line__props">
+                  {%- comment -%} Properties starting with an underscore are hidden: the Card Studio stores its design data there. {%- endcomment -%}
+                  {%- for property in item.properties -%}
+                    {%- assign first_char = property.first | slice: 0 -%}
+                    {%- if property.last != blank and first_char != '_' -%}
+                      <div>{{ property.first }}: {{ property.last }}</div>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+              <a class="cart-line__remove" href="{{ item.url_to_remove }}">Remove</a>
+            </div>
+            <div class="cart-line__qty">
+              <input type="number" name="updates[]" value="{{ item.quantity }}" min="0" aria-label="Quantity">
+            </div>
+            <div>{{ item.final_line_price | money }}</div>
+          </div>
+        {%- endfor -%}
+
+        <div class="cart-footer">
+          <span class="cart-footer__total">Subtotal: {{ cart.total_price | money }}</span>
+          <span class="cart-footer__note">Programming is included - taxes and shipping calculated at checkout.</span>
+          <div style="display: flex; gap: 12px;">
+            <button type="submit" name="update" class="btn btn--ghost">Update Quantities</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="personalize" style="margin: 28px 0; border: 1px solid var(--border, #232327); border-radius: 14px; padding: 22px; display: grid; gap: 16px;">
+        <div>
+          <h3 style="font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;">Programming details</h3>
+          <p style="font-size: 13.5px; color: var(--ink-muted, #a1a1aa); margin-top: 6px;">Add your business name and Google review link so we can program your card. This is attached to every item in your order and sent to us automatically when you check out.</p>
+        </div>
+        <div class="form-field">
+          <label for="cart-business">Business name</label>
+          <input id="cart-business" type="text" data-order-field="Business name" value="{{ cart.attributes['Business name'] | escape }}" placeholder="e.g. Fresh Fades Barbershop">
+        </div>
+        {%- comment -%}
+          type="text", not type="url": customers who do not know their raw review
+          link should be able to drop in their website, their Maps listing, or
+          just their business name and still reach checkout. We resolve the real
+          link before programming the card.
+        {%- endcomment -%}
+        <div class="form-field">
+          <label for="cart-link">Google review link</label>
+          <input id="cart-link" type="text" data-order-field="Google review link" value="{{ cart.attributes['Google review link'] | escape }}" placeholder="Review link, website, or business name" autocomplete="off" spellcheck="false">
+          <p class="hint" style="font-size: 12.5px; color: var(--ink-muted, #a1a1aa); margin-top: 6px;">Not sure of the exact link? Put in your website, your Google Maps listing, or just your business name and city - we will work it out for you.</p>
+        </div>
+        <div class="form-field">
+          <label for="cart-contact">Best email or phone (optional)</label>
+          <input id="cart-contact" type="text" data-order-field="Contact email or phone" value="{{ cart.attributes['Contact email or phone'] | escape }}" placeholder="you@business.com">
+        </div>
+        <p class="form-status" data-order-details-status hidden style="font-size: 13px;"></p>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <button type="button" class="btn btn--ghost" data-save-order-details>Save Details</button>
+          <button type="button" class="btn btn--primary" data-checkout-btn>Checkout</button>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<script>
+(function () {
+  var fields = [].slice.call(document.querySelectorAll('[data-order-field]'));
+  var statusEl = document.querySelector('[data-order-details-status]');
+  var saveBtn = document.querySelector('[data-save-order-details]');
+  var checkoutBtn = document.querySelector('[data-checkout-btn]');
+  if (!fields.length) { return; }
+
+  function collect() {
+    var values = {};
+    fields.forEach(function (f) {
+      var v = f.value.trim();
+      if (v) { values[f.getAttribute('data-order-field')] = v; }
+    });
+    return values;
+  }
+
+  // Writes the details onto EVERY line item's properties (so they show up in
+  // Shopify's default order emails, same mechanism the product page uses) and
+  // also onto the cart's own attributes (so they show in the admin order view).
+  function syncDetails() {
+    var values = collect();
+    if (Object.keys(values).length === 0) { return Promise.resolve(false); }
+    return fetch('/cart.js', { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (cart) {
+        var chain = Promise.resolve();
+        cart.items.forEach(function (item, idx) {
+          chain = chain.then(function () {
+            var merged = Object.assign({}, item.properties || {}, values);
+            var payload = { line: idx + 1, quantity: item.quantity, properties: merged };
+            // /cart/change.js rebuilds the line from what it is given, so any
+            // selling plan has to be passed back explicitly or the line would
+            // silently lose its subscription.
+            if (item.selling_plan_allocation && item.selling_plan_allocation.selling_plan) {
+              payload.selling_plan = item.selling_plan_allocation.selling_plan.id;
+            }
+            return fetch('/cart/change.js', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+          });
+        });
+        return chain.then(function () {
+          return fetch('/cart/update.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ attributes: values })
+          });
+        });
+      })
+      .then(function () { return true; });
+  }
+
+  if (saveBtn) {
+    saveBtn.addEventListener('click', function () {
+      var restore = saveBtn.textContent;
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+      syncDetails().then(function (saved) {
+        saveBtn.disabled = false;
+        if (!saved) {
+          saveBtn.textContent = restore;
+          if (statusEl) { statusEl.hidden = false; statusEl.textContent = 'Add at least one detail above, then save.'; }
+          return;
+        }
+        saveBtn.textContent = 'Saved';
+        if (statusEl) { statusEl.hidden = false; statusEl.textContent = 'Saved - this will be on your order and in our confirmation email.'; }
+        setTimeout(function () { window.location.reload(); }, 900);
+      }).catch(function () {
+        saveBtn.disabled = false;
+        saveBtn.textContent = restore;
+        if (statusEl) { statusEl.hidden = false; statusEl.textContent = 'Something went wrong - please try again or email sales@optiqservice.com.'; }
+      });
+    });
+  }
+
+  // Checkout always syncs whatever is currently typed first, so customers who
+  // never click "Save Details" still have their info attached before they pay.
+  if (checkoutBtn) {
+    checkoutBtn.addEventListener('click', function () {
+      var restore = checkoutBtn.textContent;
+      checkoutBtn.disabled = true;
+      checkoutBtn.textContent = 'Loading...';
+      syncDetails().then(function () {
+        window.location.href = '{{ routes.cart_url }}/checkout';
+      }).catch(function () {
+        window.location.href = '{{ routes.cart_url }}/checkout';
+      });
+    });
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Cart",
+  "settings": []
+}
+{% endschema %}
