@@ -1,0 +1,85 @@
+{%- comment -%}
+  Finish swatches for one product, built from that product's real first
+  option (Colour / Finish / Metal Finish) so a finish added or renamed in
+  Shopify shows up here without touching theme code.
+
+  Usage: {% render 'optiq-finish-swatches', product: product, group_label: 'Signature - PVC' %}
+
+  Each button carries what the preview needs (two gradient stops, the
+  finish name, the lowest price actually available for that finish, and
+  the product link). Gradient stops are keyed off the finish name; anything
+  unrecognised falls back to a neutral grey rather than breaking.
+{%- endcomment -%}
+
+{%- liquid
+  assign opt = product.options_with_values[0]
+-%}
+
+{%- if opt and opt.values.size > 0 -%}
+  <div class="pr-swatch-group">
+    <span class="pr-swatch-group__label">{{ group_label | default: product.title | escape }}</span>
+    <div class="pr-swatches" role="group" aria-label="{{ group_label | default: product.title | escape }}">
+      {%- for value in opt.values -%}
+        {%- liquid
+          assign key = value | downcase
+          assign fa = '#e8e6e1'
+          assign fb = '#cfccc5'
+          assign dark = false
+          if key contains 'gold-plated'
+            assign fa = '#f0d98c'
+            assign fb = '#b8922f'
+          elsif key contains 'brass'
+            assign fa = '#d6b47a'
+            assign fb = '#8f6f3a'
+          elsif key contains 'matte black'
+            assign fa = '#2d2d2b'
+            assign fb = '#0e0e0d'
+            assign dark = true
+          elsif key contains 'black'
+            assign fa = '#3a3a38'
+            assign fb = '#101010'
+            assign dark = true
+          elsif key contains 'white'
+            assign fa = '#ffffff'
+            assign fb = '#dedcd5'
+          elsif key contains 'silver'
+            assign fa = '#f0efec'
+            assign fb = '#b9b8b2'
+          elsif key contains 'gold'
+            assign fa = '#f0d98c'
+            assign fb = '#b8922f'
+          endif
+
+          assign low = 999999999
+          assign low_variant = nil
+          for v in product.variants
+            if v.available and v.option1 == value and v.price < low
+              assign low = v.price
+              assign low_variant = v
+            endif
+          endfor
+          assign link = product.url
+          if low_variant
+            assign link = low_variant.url
+          endif
+        -%}
+        <button
+          type="button"
+          class="pr-swatch"
+          data-pr-swatch
+          data-fa="{{ fa }}"
+          data-fb="{{ fb }}"
+          data-dark="{{ dark }}"
+          data-name="{{ value | escape }}"
+          data-product="{{ product.title | escape }}"
+          data-price="{% if low_variant %}{{ low | money | escape }}{% else %}{{ product.price_min | money | escape }}{% endif %}"
+          data-url="{{ link | escape }}"
+          style="--fa: {{ fa }}; --fb: {{ fb }};"
+          aria-pressed="false"
+        >
+          <i aria-hidden="true"></i>{{ value | escape }}
+        </button>
+      {%- endfor -%}
+    </div>
+  </div>
+{%- endif -%}

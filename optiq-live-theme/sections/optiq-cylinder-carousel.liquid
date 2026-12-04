@@ -145,7 +145,7 @@
     {%- endif -%}
   </div>
 
-  <div class="o-cyl" data-o-cyl style="--cyl-count: {{ keys.size }};">
+  <div class="o-cyl" data-o-cyl data-lenis-prevent style="--cyl-count: {{ keys.size }};">
     <div class="o-cyl__stage" data-o-cyl-stage>
       {%- assign i = -1 -%}
       {%- for entry in keys -%}
@@ -155,7 +155,7 @@
 
         {%- liquid
           assign target_product = blank
-          assign target_variant = blank
+          assign target_variant = nil
           assign target_finish = blank
           assign card_title = blank
           assign card_price = blank

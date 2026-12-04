@@ -1,0 +1,46 @@
+{%- comment -%}
+  Closing call to action - one calm panel that ends the page before the
+  footer. Two optional buttons, both plain links.
+{%- endcomment -%}
+
+<section class="stu-page pr-sec pr-sec--tight" {{ section.shopify_attributes }}>
+  <div class="stu-wrap">
+    <div class="pr-close" data-o-reveal>
+      <div class="pr-close__core">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="pr-eyebrow" style="margin-bottom:0">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        <h2 class="pr-title">{{ section.settings.heading | escape }}</h2>
+        {%- if section.settings.body != blank -%}
+          <p class="pr-lede">{{ section.settings.body | escape }}</p>
+        {%- endif -%}
+        <div class="pr-close__actions">
+          {%- if section.settings.primary_label != blank -%}
+            <a class="stu-btn stu-btn--solid" href="{{ section.settings.primary_link | default: '/' }}">{{ section.settings.primary_label | escape }}</a>
+          {%- endif -%}
+          {%- if section.settings.secondary_label != blank -%}
+            <a class="stu-btn" href="{{ section.settings.secondary_link | default: '/pages/contact' }}">{{ section.settings.secondary_label | escape }}</a>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Closing call to action",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Ready when you are" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Turn happy customers into reviews." },
+    { "type": "textarea", "id": "body", "label": "Text", "default": "One tap, no app, no monthly fee. Programmed with your link and tap-tested before it ships." },
+    { "type": "text", "id": "primary_label", "label": "Primary button", "default": "Shop the cards" },
+    { "type": "url", "id": "primary_link", "label": "Primary link" },
+    { "type": "text", "id": "secondary_label", "label": "Secondary button", "default": "Talk to us" },
+    { "type": "url", "id": "secondary_link", "label": "Secondary link" }
+  ],
+  "presets": [
+    { "name": "Closing call to action" }
+  ]
+}
+{% endschema %}

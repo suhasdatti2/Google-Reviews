@@ -62,18 +62,86 @@
     "cylinder": {
       "type": "optiq-cylinder-carousel",
       "blocks": {
-        "c1": { "type": "card_photo", "settings": { "product": "google-review-nfc-card" } },
-        "c2": { "type": "card_photo", "settings": { "product": "bulk-review-cards" } },
-        "c3": { "type": "card_photo", "settings": { "product": "bulk-restaurant-pack" } },
-        "c4": { "type": "card_photo", "settings": { "product": "optiq-signature", "finish": "Gold" } },
-        "c5": { "type": "card_photo", "settings": { "product": "optiq-signature", "finish": "Matte Black" } },
-        "c6": { "type": "card_photo", "settings": { "product": "optiq-signature", "finish": "Brushed Silver" } },
-        "c7": { "type": "card_photo", "settings": { "product": "laser-engraved-signature-card", "finish": "Black Anodized Stainless Steel" } },
-        "c8": { "type": "card_photo", "settings": { "product": "laser-engraved-signature-card", "finish": "White Anodized Steel" } },
-        "c9": { "type": "card_photo", "settings": { "product": "laser-engraved-signature-card", "finish": "Anodized Premium Brass" } },
-        "c10": { "type": "card_photo", "settings": { "product": "laser-engraved-signature-card", "finish": "Gold-Plated Stainless Steel" } }
+        "c1": {
+          "type": "card_photo",
+          "settings": {
+            "product": "google-review-nfc-card"
+          }
+        },
+        "c2": {
+          "type": "card_photo",
+          "settings": {
+            "product": "bulk-review-cards"
+          }
+        },
+        "c3": {
+          "type": "card_photo",
+          "settings": {
+            "product": "bulk-restaurant-pack"
+          }
+        },
+        "c4": {
+          "type": "card_photo",
+          "settings": {
+            "product": "optiq-signature",
+            "finish": "Gold"
+          }
+        },
+        "c5": {
+          "type": "card_photo",
+          "settings": {
+            "product": "optiq-signature",
+            "finish": "Matte Black"
+          }
+        },
+        "c6": {
+          "type": "card_photo",
+          "settings": {
+            "product": "optiq-signature",
+            "finish": "Brushed Silver"
+          }
+        },
+        "c7": {
+          "type": "card_photo",
+          "settings": {
+            "product": "laser-engraved-signature-card",
+            "finish": "Black Anodized Stainless Steel"
+          }
+        },
+        "c8": {
+          "type": "card_photo",
+          "settings": {
+            "product": "laser-engraved-signature-card",
+            "finish": "White Anodized Steel"
+          }
+        },
+        "c9": {
+          "type": "card_photo",
+          "settings": {
+            "product": "laser-engraved-signature-card",
+            "finish": "Anodized Premium Brass"
+          }
+        },
+        "c10": {
+          "type": "card_photo",
+          "settings": {
+            "product": "laser-engraved-signature-card",
+            "finish": "Gold-Plated Stainless Steel"
+          }
+        }
       },
-      "block_order": ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "c10"],
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10"
+      ],
       "settings": {
         "eyebrow": "The full line-up",
         "heading": "Every card, one tap",
@@ -218,6 +286,158 @@
         "cta_label": "Shop The Collection",
         "cta_link": "/products/google-review-nfc-card"
       }
+    },
+    "tap": {
+      "type": "optiq-tap-demo",
+      "blocks": {
+        "t1": {
+          "type": "step",
+          "settings": {
+            "title": "Tap the card",
+            "text": "Your customer holds their phone near the card. No app to open."
+          }
+        },
+        "t2": {
+          "type": "step",
+          "settings": {
+            "title": "Your page opens",
+            "text": "Your Google review page loads instantly."
+          }
+        },
+        "t3": {
+          "type": "step",
+          "settings": {
+            "title": "They leave a review",
+            "text": "While the good experience is still fresh."
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "settings": {
+        "eyebrow": "How it works",
+        "heading": "One tap. Your review page opens.",
+        "body": "Customers tap their phone on the card and your Google review page opens instantly. No app. No QR code.",
+        "business": "Your Business"
+      }
+    },
+    "customize": {
+      "type": "optiq-customize",
+      "blocks": {
+        "k1": {
+          "type": "check",
+          "settings": {
+            "text": "Programmed with your review link"
+          }
+        },
+        "k2": {
+          "type": "check",
+          "settings": {
+            "text": "Tap-tested before it ships"
+          }
+        },
+        "k3": {
+          "type": "check",
+          "settings": {
+            "text": "Works with iPhone and Android"
+          }
+        }
+      },
+      "block_order": [
+        "k1",
+        "k2",
+        "k3"
+      ],
+      "settings": {
+        "eyebrow": "Make it yours",
+        "heading": "Finishes, engraving, set up for you.",
+        "body": "Pick the finish that fits your counter. We handle the rest, then ship it ready to tap.",
+        "finish_label": "Finish",
+        "finish_title": "Choose your finish",
+        "engrave_label": "Engraving",
+        "engrave_title": "Your logo, permanently.",
+        "engrave_text": "Real laser engraving into premium metal - never printed, stickered, or inked.",
+        "program_label": "Set up",
+        "program_title": "Programmed before it ships.",
+        "program_text": "Send us your review link and every card arrives set up and ready to use.",
+        "options_label": "Every option",
+        "options_title": "Sizes, packs and extras, straight from the shop."
+      }
+    },
+    "compare": {
+      "type": "optiq-compare",
+      "blocks": {
+        "m1": {
+          "type": "plan",
+          "settings": {
+            "product": "google-review-nfc-card",
+            "name": "Counter Card",
+            "badge": "Bestseller",
+            "material": "Durable plastic",
+            "best_for": "Sitting on your counter for years",
+            "customization": "Programmed with your review link"
+          }
+        },
+        "m2": {
+          "type": "plan",
+          "settings": {
+            "product": "bulk-review-cards",
+            "name": "Handout Cards",
+            "material": "Durable plastic",
+            "best_for": "Handing out with the bill or an order",
+            "customization": "Programmed with your review link"
+          }
+        },
+        "m3": {
+          "type": "plan",
+          "settings": {
+            "product": "optiq-signature",
+            "name": "Signature PVC",
+            "material": "PVC, finished by hand",
+            "best_for": "Everyday premium use",
+            "customization": "Your design, your colors"
+          }
+        },
+        "m4": {
+          "type": "plan",
+          "settings": {
+            "product": "laser-engraved-signature-card",
+            "name": "Signature Metal",
+            "material": "Stainless steel or brass",
+            "best_for": "A statement piece",
+            "customization": "Real laser engraving"
+          }
+        }
+      },
+      "block_order": [
+        "m1",
+        "m2",
+        "m3",
+        "m4"
+      ],
+      "settings": {
+        "eyebrow": "Compare",
+        "heading": "Find the card that fits.",
+        "body": "Same one-tap review link in every one. Choose the material, finish and quantity that suit your business.",
+        "works_with": "iPhone and Android - no app needed",
+        "cta_label": "View",
+        "footnote": "Prices are live from the shop and one-time - there is no monthly fee."
+      }
+    },
+    "closing": {
+      "type": "optiq-closing",
+      "settings": {
+        "eyebrow": "Ready when you are",
+        "heading": "Turn happy customers into reviews.",
+        "body": "One tap, no app, no monthly fee. Programmed with your link and tap-tested before it ships.",
+        "primary_label": "Shop the cards",
+        "primary_link": "/products/google-review-nfc-card",
+        "secondary_label": "Talk to us",
+        "secondary_link": "/pages/contact"
+      }
     }
   },
   "order": [
@@ -225,6 +445,10 @@
     "cylinder",
     "marquee",
     "signature",
-    "collection"
+    "tap",
+    "customize",
+    "collection",
+    "compare",
+    "closing"
   ]
 }
